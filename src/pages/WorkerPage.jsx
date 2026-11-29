@@ -274,7 +274,7 @@ export default function WorkerPage() {
               </span>
               <PriceTag amount={activeJob.price} size="md"/>
             </div>
-            <p style={{ fontSize:11, fontWeight:700, color:'var(--brown)', marginTop:6 }}>{getServiceType(activeJob).icon} {getServiceType(activeJob).label}</p>
+            <p style={{ fontSize:11, fontWeight:700, color:'var(--brown)', marginTop:6 }}>{getServiceType(activeJob).label}</p>
             {activeJob.businessName && <p style={{ fontWeight:700, fontSize:16, color:'var(--text)', marginTop:2 }}>{activeJob.businessName}</p>}
             <p style={{ fontWeight: activeJob.businessName ? 400 : 600, fontSize:15, color:'var(--text)' }}>{activeJob.address}</p>
             <p style={{ fontSize:12, color:'var(--text-muted)', marginTop:2 }}>{activeJob.size} · {activeJob.date} à {activeJob.time} · ~{activeJob.estimatedHours || getEstimatedHours(activeJob)} h</p>
@@ -329,7 +329,7 @@ export default function WorkerPage() {
       {!activeJob && mobileView==='list' && (
         <div style={{ flex:1, overflowY:'auto', padding:12 }}>
           <div style={{ display:'flex', gap:6, marginBottom:12, flexWrap:'wrap' }}>
-            {[{ key:'all', label:'Tous' }, ...SERVICE_LIST.map(t => ({ key:t.key, label:`${t.icon} ${t.label}` }))].map(f => (
+            {[{ key:'all', label:'Tous' }, ...SERVICE_LIST.map(t => ({ key:t.key, label:t.label }))].map(f => (
               <button key={f.key} onClick={() => setTypeFilter(f.key)} aria-pressed={typeFilter===f.key} style={{
                 padding:'6px 12px', borderRadius:20, fontSize:12, fontWeight:600, cursor:'pointer',
                 border:`1.5px solid ${typeFilter===f.key ? 'var(--brown)' : 'var(--border)'}`,
@@ -348,7 +348,7 @@ export default function WorkerPage() {
             <Card key={job.id} onClick={()=>setSelectedJob(selectedJob?.id===job.id?null:job)} style={{ marginBottom:10 }}>
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:8 }}>
                 <div style={{ minWidth:0 }}>
-                  <p style={{ fontSize:11, fontWeight:700, color:'var(--brown)', marginBottom:2 }}>{getServiceType(job).icon} {getServiceType(job).label}</p>
+                  <p style={{ fontSize:11, fontWeight:700, color:'var(--brown)', marginBottom:2 }}>{getServiceType(job).label}</p>
                   {job.businessName && <p style={{ fontWeight:700, fontSize:14 }}>{job.businessName}</p>}
                   <p style={{ fontWeight: job.businessName ? 400 : 600, fontSize: job.businessName ? 13 : 14, color: job.businessName ? 'var(--text-muted)' : 'var(--text)' }}>{job.address}</p>
                 </div>

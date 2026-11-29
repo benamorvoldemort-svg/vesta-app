@@ -2,6 +2,8 @@
 // Les réservations stockent `serviceType` ('residential' | 'restaurant').
 // Les anciennes réservations sans `serviceType` sont traitées comme résidentielles.
 
+import { House, UtensilsCrossed, Flame, Refrigerator, AppWindow, PawPrint, Zap, Wind, ChefHat, Droplets, Store, ShowerHead, Snowflake } from 'lucide-react'
+
 const TIME_RANGE = (from, to) => {
   const out = []
   for (let h = from; h <= to; h++) out.push(`${String(h % 24).padStart(2, '0')}:00`)
@@ -13,7 +15,7 @@ export const SERVICE_TYPES = {
     key: 'residential',
     label: 'Résidentiel',
     short: 'Résidentiel',
-    icon: '🏠',
+    icon: House,
     tagline: 'Condos, appartements et maisons',
     sizeLabel: 'Taille du logement',
     sizes: [
@@ -23,12 +25,13 @@ export const SERVICE_TYPES = {
       { label: '5½', price: 189, hours: 3 },
     ],
     extras: [
-      { key: 'oven', label: 'Four', icon: '🔥', price: 20 },
-      { key: 'fridge', label: 'Frigo', icon: '❄️', price: 15 },
-      { key: 'windows', label: 'Fenêtres', icon: '🪟', price: 25 },
-      { key: 'petHair', label: "Poils d'animaux", icon: '🐾', price: 10 },
-      { key: 'sameDay', label: 'Même jour', icon: '⚡', price: 25 },
+      { key: 'oven', label: 'Four', icon: Flame, price: 20 },
+      { key: 'fridge', label: 'Frigo', icon: Refrigerator, price: 15 },
+      { key: 'windows', label: 'Fenêtres', icon: AppWindow, price: 25 },
+      { key: 'petHair', label: "Poils d'animaux", icon: PawPrint, price: 10 },
+      { key: 'sameDay', label: 'Même jour', icon: Zap, price: 25 },
     ],
+    includes: ['Cuisine : comptoirs, électroménagers en surface, évier', 'Salle de bain désinfectée', 'Planchers aspirés et lavés', 'Poussière sur les surfaces accessibles'],
     timeSlots: TIME_RANGE(8, 17),
     defaultTime: '10:00',
     addressPlaceholder: '400 rue des Seigneurs',
@@ -37,8 +40,8 @@ export const SERVICE_TYPES = {
     key: 'restaurant',
     label: 'Restaurant',
     short: 'Resto',
-    icon: '🍽️',
-    tagline: 'Salle, cuisine et toilettes — après la fermeture',
+    icon: UtensilsCrossed,
+    tagline: 'Salle, cuisine et toilettes, après la fermeture',
     sizeLabel: 'Taille du restaurant',
     sizes: [
       { label: 'Petit', detail: "jusqu'à 40 places", price: 199, hours: 3 },
@@ -46,13 +49,14 @@ export const SERVICE_TYPES = {
       { label: 'Grand', detail: '80 à 150 places', price: 389, hours: 6 },
     ],
     extras: [
-      { key: 'hoodFilters', label: 'Filtres de hotte', icon: '🌀', price: 45 },
-      { key: 'kitchenEquipment', label: 'Équipements cuisine', icon: '🍳', price: 60 },
-      { key: 'floorScrub', label: 'Récurage plancher cuisine', icon: '🧽', price: 50 },
-      { key: 'storefront', label: 'Vitrines', icon: '🪟', price: 40 },
-      { key: 'restroomsDeep', label: 'Toilettes en profondeur', icon: '🚻', price: 35 },
-      { key: 'walkIn', label: 'Chambre froide', icon: '❄️', price: 40 },
+      { key: 'hoodFilters', label: 'Filtres de hotte', icon: Wind, price: 45 },
+      { key: 'kitchenEquipment', label: 'Équipements cuisine', icon: ChefHat, price: 60 },
+      { key: 'floorScrub', label: 'Récurage plancher cuisine', icon: Droplets, price: 50 },
+      { key: 'storefront', label: 'Vitrines', icon: Store, price: 40 },
+      { key: 'restroomsDeep', label: 'Toilettes en profondeur', icon: ShowerHead, price: 35 },
+      { key: 'walkIn', label: 'Chambre froide', icon: Snowflake, price: 40 },
     ],
+    includes: ['Salle : tables, chaises, banquettes, planchers', 'Cuisine : surfaces, éviers, extérieur des équipements', 'Toilettes clients et personnel désinfectées', 'Poubelles vidées et bacs rincés'],
     // Après la fermeture, tôt le matin, ou entre deux services
     timeSlots: ['05:00', '06:00', '07:00', '14:00', '15:00', '21:00', '22:00', '23:00'],
     defaultTime: '22:00',

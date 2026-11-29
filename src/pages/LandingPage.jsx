@@ -1,231 +1,252 @@
 import { useNavigate, Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import { SERVICE_LIST } from '../config/services'
+import { ArrowRight, Plus, ShieldCheck, Camera, MessageCircle, CalendarClock, Repeat } from 'lucide-react'
+import { Logo, StatusTracker, PriceTag } from '../components/ui'
+import { SERVICE_LIST, RECURRENCES } from '../config/services'
+import './landing.css'
 
-const SERVICES = [
-  { icon: '🏠', title: 'Ménage résidentiel', desc: 'Condo, appartement ou maison : un nettoyage complet chaque semaine, aux deux semaines ou une seule fois.' },
-  { icon: '🍽️', title: 'Ménage de restaurant', desc: 'Salle, cuisine, toilettes et vitrines, après la fermeture ou avant l\'ouverture.' },
-  { icon: '✨', title: 'Grand ménage', desc: 'Nettoyage en profondeur avant un déménagement, une inspection ou une réouverture.' },
-]
+const MIN_PRICE = Math.min(...SERVICE_LIST.flatMap(t => t.sizes.map(s => s.price)))
 
 const STEPS_HOW = [
-  { num: '01', title: 'Réservez en ligne', desc: 'Choisissez résidentiel ou restaurant, la taille, vos options et votre créneau.' },
-  { num: '02', title: 'On envoie un pro', desc: 'Un prestataire vérifié arrive à l\'heure convenue, même après la fermeture.' },
-  { num: '03', title: 'Profitez', desc: 'Votre espace est impeccable. Photos avant/après incluses.' },
+  { title: 'Vous réservez', desc: 'Résidentiel ou restaurant, la taille, les options et le créneau. Le prix final est affiché avant de payer.' },
+  { title: 'Un prestataire accepte', desc: 'Un prestataire vérifié de votre secteur prend la mission. Vous suivez chaque étape et pouvez lui écrire.' },
+  { title: 'Vous recevez les photos', desc: 'Photos avant et après envoyées dans votre espace à la fin du ménage, puis vous laissez un avis.' },
 ]
 
-const REVIEWS = [
-  { name: 'Julie M.', hood: 'Griffintown', text: 'Service impeccable! Mon condo n\'a jamais été aussi propre. Je recommande à 100%.', stars: 5 },
-  { name: 'Marc T.', hood: 'Saint-Henri', text: 'Rapide, professionnel et abordable. Le travailleur est arrivé à l\'heure exacte.', stars: 5 },
-  { name: 'Sophie L.', hood: 'Pointe-Saint-Charles', text: 'J\'utilise Vesta toutes les deux semaines. La qualité est toujours au rendez-vous.', stars: 5 },
+const ASSURANCES = [
+  { icon: ShieldCheck, title: 'Prestataires vérifiés', desc: "Identité et expérience vérifiées par notre équipe avant la première mission." },
+  { icon: Camera, title: 'Photos avant et après', desc: 'Chaque mission est documentée, pièce par pièce.' },
+  { icon: MessageCircle, title: 'Suivi et messagerie', desc: "Vous voyez l'avancement en direct et parlez au prestataire dans l'app." },
+  { icon: CalendarClock, title: 'Annulation sans frais', desc: "Remboursement complet jusqu'à 24 heures avant le ménage." },
+]
+
+const FAQ = [
+  { q: 'Comment fonctionne l’annulation ?', a: "Plus de 24 heures avant le ménage, vous êtes remboursé à 100 %. Entre 12 et 24 heures avant, à 50 %. À moins de 12 heures, la réservation ne peut plus être annulée." },
+  { q: 'À quelle heure venez-vous dans un restaurant ?', a: "Après la fermeture (21 h à 23 h), tôt le matin (5 h à 7 h) ou entre deux services (14 h et 15 h). Un petit restaurant prend environ 3 heures, un grand environ 6 heures." },
+  { q: 'Qui sont les prestataires ?', a: "Des professionnels indépendants. Chacun fournit une pièce d'identité, son expérience et ses spécialités, et notre équipe valide son profil avant qu'il puisse accepter une mission." },
+  { q: 'Comment fonctionnent les ménages récurrents ?', a: "Choisissez chaque semaine, aux deux semaines ou chaque mois : le rabais de 10 %, 7 % ou 5 % s'applique à chaque visite. Le prochain ménage est créé après chaque visite, et vous arrêtez la récurrence quand vous voulez." },
 ]
 
 export default function LandingPage() {
   const navigate = useNavigate()
   const [scrolled, setScrolled] = useState(false)
+  const book = () => navigate('/login')
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
-    window.addEventListener('scroll', onScroll)
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   return (
-    <div style={{ background: 'var(--bg)', color: 'var(--text)', fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="lp" id="top">
+      <a href="#main" className="sr-only">Aller au contenu</a>
 
-      {/* NAV */}
-      <nav style={{
-        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
-        background: scrolled ? 'rgba(250,246,241,0.96)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(16px)' : 'none',
-        borderBottom: scrolled ? '1px solid var(--border)' : 'none',
-        transition: 'all 0.3s ease',
-        padding: '0 32px', height: 64,
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      }}>
-        <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 24, fontWeight: 600, fontStyle: 'italic', color: 'var(--brown)' }}>
-          Vesta Home
-        </span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <button onClick={() => navigate('/login')} style={{ padding: '9px 20px', borderRadius: 10, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', fontSize: 13, fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}
-            onMouseOver={e => e.currentTarget.style.borderColor = 'var(--brown)'}
-            onMouseOut={e => e.currentTarget.style.borderColor = 'var(--border)'}>
-            Connexion
-          </button>
-          <button onClick={() => navigate('/login')} style={{ padding: '9px 20px', borderRadius: 10, border: 'none', background: 'var(--brown)', color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer', boxShadow: '0 2px 10px rgba(184,147,90,0.3)', transition: 'all 0.2s' }}
-            onMouseOver={e => { e.currentTarget.style.opacity = '0.88'; e.currentTarget.style.transform = 'translateY(-1px)' }}
-            onMouseOut={e => { e.currentTarget.style.opacity = '1'; e.currentTarget.style.transform = 'translateY(0)' }}>
-            Réserver maintenant
-          </button>
+      <nav className={`lp-nav ${scrolled ? 'is-scrolled' : ''}`} aria-label="Navigation principale">
+        <div className="wrap lp-nav__row">
+          <a href="#top" aria-label="Vesta, accueil" style={{ textDecoration: 'none' }}><Logo size={22}/></a>
+          <ul className="lp-nav__links">
+            <li><a href="#services">Services</a></li>
+            <li><a href="#fonctionnement">Fonctionnement</a></li>
+            <li><a href="#tarifs">Tarifs</a></li>
+            <li><a href="#questions">Questions</a></li>
+          </ul>
+          <div className="lp-nav__actions">
+            <button className="lp-nav__login v-link" onClick={() => navigate('/login')}>Connexion</button>
+            <button className="v-btn v-btn--primary v-btn--md" onClick={book}>Réserver un ménage</button>
+          </div>
         </div>
       </nav>
 
-      {/* HERO */}
-      <section style={{
-        minHeight: '100vh',
-        background: 'linear-gradient(160deg, #FAF6F1 0%, #F3EDE5 50%, #EDE6DC 100%)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: '100px 24px 80px',
-        position: 'relative', overflow: 'hidden',
-      }}>
-        {/* Decorative circles */}
-        <div style={{ position: 'absolute', top: '10%', right: '5%', width: 400, height: 400, borderRadius: '50%', background: 'rgba(184,147,90,0.06)', pointerEvents: 'none' }}/>
-        <div style={{ position: 'absolute', bottom: '5%', left: '2%', width: 300, height: 300, borderRadius: '50%', background: 'rgba(184,147,90,0.04)', pointerEvents: 'none' }}/>
-
-        <div style={{ maxWidth: 720, textAlign: 'center' }} className="animate-fade-up">
-          <div style={{ display: 'inline-block', background: 'var(--brown-light)', border: '1px solid rgba(184,147,90,0.3)', borderRadius: 20, padding: '6px 16px', fontSize: 12, fontWeight: 600, color: 'var(--brown)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 24 }}>
-            ✨ Résidentiel · Restaurants · Montréal
-          </div>
-          <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 'clamp(48px, 8vw, 88px)', fontWeight: 600, fontStyle: 'italic', lineHeight: 1.05, letterSpacing: '-0.02em', marginBottom: 24, color: 'var(--text)' }}>
-            Chez vous ou au resto,<br/>
-            <span style={{ color: 'var(--brown)' }}>propre sans effort.</span>
-          </h1>
-          <p style={{ fontSize: 18, color: 'var(--text-muted)', lineHeight: 1.7, marginBottom: 40, maxWidth: 520, margin: '0 auto 40px' }}>
-            Réservez un ménage professionnel en 2 minutes, pour votre logement ou votre restaurant. Des prestataires vérifiés, de jour comme après la fermeture.
-          </p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button onClick={() => navigate('/login')} style={{ padding: '16px 36px', borderRadius: 12, border: 'none', background: 'var(--brown)', color: 'white', fontSize: 16, fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 20px rgba(184,147,90,0.35)', transition: 'all 0.2s', fontFamily: "'DM Sans', sans-serif" }}
-              onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 28px rgba(184,147,90,0.4)' }}
-              onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 20px rgba(184,147,90,0.35)' }}>
-              Réserver maintenant →
-            </button>
-            <button onClick={() => document.getElementById('how').scrollIntoView({ behavior: 'smooth' })} style={{ padding: '16px 36px', borderRadius: 12, border: '1.5px solid var(--border)', background: 'transparent', color: 'var(--text)', fontSize: 16, fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s', fontFamily: "'DM Sans', sans-serif" }}
-              onMouseOver={e => e.currentTarget.style.borderColor = 'var(--brown)'}
-              onMouseOut={e => e.currentTarget.style.borderColor = 'var(--border)'}>
-              Comment ça marche
-            </button>
-          </div>
-          {/* Social proof */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, marginTop: 48 }}>
-            <div style={{ display: 'flex' }}>
-              {['👩', '👨', '👩🦱', '👨🦳', '👩🦰'].map((e, i) => (
-                <div key={i} style={{ width: 36, height: 36, borderRadius: '50%', background: `hsl(${30 + i * 15}, 40%, ${75 - i * 5}%)`, border: '2px solid var(--bg)', marginLeft: i > 0 ? -10 : 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>{e}</div>
-              ))}
+      <main id="main">
+        {/* Héros */}
+        <section className="lp-hero">
+          <div className="wrap lp-hero__grid">
+            <div data-enter>
+              <span className="eyebrow">Montréal · Résidentiel et restaurants</span>
+              <h1>Ménage de <em>logements</em> et de <em>restaurants</em> à&nbsp;Montréal.</h1>
+              <p className="lp-hero__lead">
+                Réservez en ligne en deux minutes. Un prestataire vérifié vient à l’heure choisie, de jour ou après la fermeture, et vous envoie les photos avant et après.
+              </p>
+              <div className="lp-hero__actions">
+                <button className="v-btn v-btn--primary v-btn--lg" onClick={book}>Réserver un ménage <ArrowRight size={16} strokeWidth={1.75}/></button>
+                <a className="v-btn v-btn--outline v-btn--lg" href="#tarifs">Voir les tarifs</a>
+              </div>
+              <dl className="lp-hero__facts">
+                <div><dt>À partir de</dt><dd>{MIN_PRICE} $</dd></div>
+                <div><dt>Taxes</dt><dd>incluses</dd></div>
+                <div><dt>Annulation</dt><dd>sans frais à 24 h</dd></div>
+              </dl>
             </div>
-            <div>
-              <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>⭐⭐⭐⭐⭐ <span style={{ color: 'var(--brown)' }}>4.9/5</span></p>
-              <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>+200 ménages à Griffintown</p>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* PRICING BANNER */}
-      <section style={{ background: 'var(--brown)', padding: '28px 24px' }}>
-        <div style={{ maxWidth: 960, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 28 }}>
-          {SERVICE_LIST.map(t => (
-            <div key={t.key}>
-              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.8)', marginBottom: 12, textAlign: 'center' }}>{t.icon} {t.label}</p>
-              <div style={{ display: 'flex', justifyContent: 'center', gap: 28, flexWrap: 'wrap' }}>
-                {t.sizes.map(p => (
-                  <div key={p.label} style={{ textAlign: 'center' }}>
-                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 28, fontWeight: 600, color: 'white', lineHeight: 1 }}>{p.price}$</p>
-                    <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 2 }}>{p.label}</p>
+            <div className="lp-mock" data-enter aria-hidden="true">
+              <div className="lp-mock__back"/>
+              <div className="lp-mock__card">
+                <div className="lp-mock__top">
+                  <div>
+                    <span className="lp-mock__kind"><ServiceIcon kind="restaurant"/> Restaurant · Moyen</span>
+                    <p className="lp-mock__title">Bistro du Canal</p>
+                    <p className="lp-mock__meta">Rue Notre-Dame Ouest · ce soir, 22 h</p>
                   </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section id="how" style={{ padding: '96px 24px', background: 'var(--bg)' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 64 }}>
-            <p style={{ fontSize: 11, color: 'var(--brown)', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>Simple et rapide</p>
-            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 'clamp(36px, 5vw, 52px)', fontStyle: 'italic', fontWeight: 600 }}>Comment ça marche</h2>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 24 }}>
-            {STEPS_HOW.map((s, i) => (
-              <div key={i} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 20, padding: '32px 28px', boxShadow: '0 2px 12px rgba(61,44,30,0.07)' }} className={`animate-fade-up stagger-${i + 1}`}>
-                <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 48, fontWeight: 600, color: 'var(--brown)', opacity: 0.3, lineHeight: 1, marginBottom: 16 }}>{s.num}</p>
-                <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, marginBottom: 10 }}>{s.title}</h3>
-                <p style={{ color: 'var(--text-muted)', fontSize: 14, lineHeight: 1.7 }}>{s.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SERVICES */}
-      <section style={{ padding: '96px 24px', background: 'var(--bg-section)' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 64 }}>
-            <p style={{ fontSize: 11, color: 'var(--brown)', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>Nos services</p>
-            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 'clamp(36px, 5vw, 52px)', fontStyle: 'italic', fontWeight: 600 }}>Tout ce dont vous avez besoin</h2>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 20 }}>
-            {SERVICES.map((s, i) => (
-              <div key={i} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 20, padding: '32px 28px', boxShadow: '0 2px 12px rgba(61,44,30,0.07)', transition: 'all 0.2s' }}
-                onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 8px 28px rgba(61,44,30,0.12)' }}
-                onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 2px 12px rgba(61,44,30,0.07)' }}>
-                <p style={{ fontSize: 40, marginBottom: 16 }}>{s.icon}</p>
-                <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, marginBottom: 10 }}>{s.title}</h3>
-                <p style={{ color: 'var(--text-muted)', fontSize: 14, lineHeight: 1.7 }}>{s.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* REVIEWS */}
-      <section style={{ padding: '96px 24px', background: 'var(--bg)' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 64 }}>
-            <p style={{ fontSize: 11, color: 'var(--brown)', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>Témoignages</p>
-            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 'clamp(36px, 5vw, 52px)', fontStyle: 'italic', fontWeight: 600 }}>Ce que disent nos clients</h2>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20 }}>
-            {REVIEWS.map((r, i) => (
-              <div key={i} style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 20, padding: '28px', boxShadow: '0 2px 12px rgba(61,44,30,0.07)' }}>
-                <p style={{ color: 'var(--brown)', fontSize: 18, letterSpacing: 3, marginBottom: 16 }}>{'★'.repeat(r.stars)}</p>
-                <p style={{ color: 'var(--text)', fontSize: 14, lineHeight: 1.7, marginBottom: 20, fontStyle: 'italic' }}>"{r.text}"</p>
-                <div>
-                  <p style={{ fontWeight: 700, fontSize: 14 }}>{r.name}</p>
-                  <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{r.hood}</p>
+                  <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:12, padding:'4px 10px', borderRadius:999, background:'var(--brown-light)', color:'var(--brown-dark)' }}>
+                    <span style={{ width:6, height:6, borderRadius:'50%', background:'var(--brown)' }}/> Assignée
+                  </span>
+                </div>
+                <div className="lp-mock__rows">
+                  <div className="lp-mock__row"><span>Salle, cuisine, toilettes</span><span>289 $</span></div>
+                  <div className="lp-mock__row"><span>Filtres de hotte</span><span>45 $</span></div>
+                  <div className="lp-mock__row"><span>Chaque semaine</span><span>−10 %</span></div>
+                </div>
+                <div className="lp-mock__total"><span style={{ fontSize:14, color:'var(--text-muted)' }}>Total par visite</span><PriceTag amount={301} size="lg"/></div>
+                <div className="lp-mock__track">
+                  <StatusTracker currentStatus="Assigned" steps={[
+                    { key:'Requested', label:'Demande envoyée' },
+                    { key:'Assigned', label:'Prestataire assigné', desc:'Arrivée prévue à 22 h' },
+                    { key:'InProgress', label:'Ménage en cours' },
+                  ]}/>
                 </div>
               </div>
-            ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Services */}
+        <section className="lp-section lp-section--tint" id="services">
+          <div className="wrap">
+            <div className="lp-head">
+              <span className="eyebrow">Services</span>
+              <h2>Deux services, une même <em>exigence</em>.</h2>
+              <p>Un ménage complet pour votre logement, ou l’entretien de votre restaurant en dehors des heures d’ouverture.</p>
+            </div>
+            <div className="lp-services">
+              {SERVICE_LIST.map(t => (
+                <a key={t.key} className="v-card v-card--link lp-service" href="/login" onClick={e => { e.preventDefault(); book() }}>
+                  <span className="lp-service__icon"><t.icon size={22} strokeWidth={1.5}/></span>
+                  <h3>{t.label}</h3>
+                  <p className="lp-service__tag">{t.tagline}</p>
+                  <p className="lp-service__from">À partir de <strong>{t.sizes[0].price} $</strong></p>
+                  <ul>
+                    {t.includes.map((line, i) => <li key={line}><span className="num">{i + 1}</span>{line}</li>)}
+                  </ul>
+                  <span className="lp-service__cta">Réserver en {t.label.toLowerCase()} <ArrowRight size={16} strokeWidth={1.75}/></span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Fonctionnement */}
+        <section className="lp-section lp-section--ink" id="fonctionnement">
+          <div className="wrap">
+            <div className="lp-head">
+              <span className="eyebrow">Fonctionnement</span>
+              <h2>Trois étapes, aucune <em>surprise</em>.</h2>
+              <p>Le prix est fixé à la réservation. Vous suivez la mission en direct, du départ du prestataire jusqu’aux photos finales.</p>
+            </div>
+            <div className="lp-steps">
+              {STEPS_HOW.map((s, i) => (
+                <div className="lp-step" key={s.title}>
+                  <span className="num">0{i + 1}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.desc}</p>
+                </div>
+              ))}
+            </div>
+            <div className="lp-assure">
+              {ASSURANCES.map(a => (
+                <div className="lp-assure__item" key={a.title}>
+                  <a.icon size={22} strokeWidth={1.5}/>
+                  <h4>{a.title}</h4>
+                  <p>{a.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Tarifs */}
+        <section className="lp-section" id="tarifs">
+          <div className="wrap">
+            <div className="lp-head">
+              <span className="eyebrow">Tarifs</span>
+              <h2>Des prix fixes, <em>taxes incluses</em>.</h2>
+              <p>Le prix dépend de la taille de l’espace. Ajoutez des options au besoin : le total est affiché avant le paiement.</p>
+            </div>
+            <div className="lp-prices">
+              {SERVICE_LIST.map(t => (
+                <div className="v-card lp-price" key={t.key}>
+                  <div className="lp-price__head">
+                    <h3><t.icon size={22} strokeWidth={1.5} color="var(--brown)"/>{t.label}</h3>
+                    <span>par visite</span>
+                  </div>
+                  {t.sizes.map(s => (
+                    <div className="lp-price__row" key={s.label}>
+                      <div><b>{s.label}</b><small>{s.detail ? `${s.detail} · ` : ''}environ {String(s.hours).replace('.', ',')} h</small></div>
+                      <span className="p">{s.price} $</span>
+                    </div>
+                  ))}
+                  <p className="lp-price__extras">
+                    <b>Options :</b> {t.extras.map(e => `${e.label.toLowerCase()} ${e.price} $`).join(' · ')}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <div className="v-card lp-recur">
+              <div><Repeat size={20} strokeWidth={1.5} color="var(--brown)"/>Rabais récurrence</div>
+              {RECURRENCES.filter(r => r.discount > 0).map(r => (
+                <div key={r.key}><span className="num">−{r.discount} %</span><small>{r.label}</small></div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Questions */}
+        <section className="lp-section lp-section--tint" id="questions">
+          <div className="wrap lp-faq">
+            <div className="lp-head">
+              <span className="eyebrow">Questions</span>
+              <h2>Questions <em>fréquentes</em>.</h2>
+              <p>Annulation, horaires, prestataires et récurrence : l’essentiel avant de réserver.</p>
+            </div>
+            <div>
+              {FAQ.map(f => (
+                <details key={f.q}>
+                  <summary>{f.q}<Plus size={20} strokeWidth={1.5}/></summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="lp-close">
+        <div className="wrap">
+          <div className="lp-close__row">
+            <div>
+              <h2>Votre prochain ménage, <em>réservé en deux minutes</em>.</h2>
+              <p>Logement ou restaurant, à partir de {MIN_PRICE} $ taxes incluses.</p>
+            </div>
+            <button className="v-btn v-btn--on-ink v-btn--lg" onClick={book}>Réserver un ménage <ArrowRight size={16} strokeWidth={1.75}/></button>
+          </div>
+          <div className="lp-foot">
+            <Logo size={20} tone="light"/>
+            <nav aria-label="Liens du pied de page">
+              <a href="#services">Services</a>
+              <a href="#tarifs">Tarifs</a>
+              <Link to="/cgu">Conditions d’utilisation</Link>
+              <Link to="/confidentialite">Confidentialité</Link>
+            </nav>
+            <span>© {new Date().getFullYear()} Vesta · Montréal</span>
           </div>
         </div>
-      </section>
-
-      {/* CTA */}
-      <section style={{ padding: '96px 24px', background: 'linear-gradient(135deg, #F3EDE5, #EDE6DC)' }}>
-        <div style={{ maxWidth: 600, margin: '0 auto', textAlign: 'center' }}>
-          <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 'clamp(36px, 5vw, 56px)', fontStyle: 'italic', fontWeight: 600, marginBottom: 20 }}>
-            Prêt pour un espace<br/><span style={{ color: 'var(--brown)' }}>impeccable?</span>
-          </h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: 16, lineHeight: 1.7, marginBottom: 40 }}>
-            Résidents et restaurateurs de Montréal font confiance à Vesta.
-          </p>
-          <button onClick={() => navigate('/login')} style={{ padding: '18px 48px', borderRadius: 12, border: 'none', background: 'var(--brown)', color: 'white', fontSize: 16, fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 20px rgba(184,147,90,0.35)', transition: 'all 0.2s', fontFamily: "'DM Sans', sans-serif" }}
-            onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 28px rgba(184,147,90,0.4)' }}
-            onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 20px rgba(184,147,90,0.35)' }}>
-            Réserver mon premier ménage →
-          </button>
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer style={{ background: 'var(--text)', color: 'rgba(255,255,255,0.6)', padding: '32px 24px', textAlign: 'center' }}>
-        <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, fontStyle: 'italic', color: 'var(--brown)', marginBottom: 8 }}>Vesta Home</p>
-        <p style={{ fontSize: 13, marginBottom: 12 }}>Griffintown, Montréal · © 2026 Vesta Home</p>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 24 }}>
-          <Link to="/cgu" style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', textDecoration: 'none' }}
-            onMouseOver={e => e.currentTarget.style.color = 'var(--brown)'}
-            onMouseOut={e => e.currentTarget.style.color = 'rgba(255,255,255,0.5)'}>
-            Conditions d'utilisation
-          </Link>
-          <Link to="/confidentialite" style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', textDecoration: 'none' }}
-            onMouseOver={e => e.currentTarget.style.color = 'var(--brown)'}
-            onMouseOut={e => e.currentTarget.style.color = 'rgba(255,255,255,0.5)'}>
-            Politique de confidentialité
-          </Link>
-        </div>
       </footer>
-
     </div>
   )
+}
+
+function ServiceIcon({ kind }) {
+  const t = SERVICE_LIST.find(s => s.key === kind)
+  return t ? <t.icon size={14} strokeWidth={1.75}/> : null
 }

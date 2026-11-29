@@ -1,0 +1,131 @@
+/* Espace client */
+
+.cp-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 32px; }
+.cp-title { font-size: clamp(34px, 5vw, 44px); margin-top: 10px; }
+.cp-title em { color: var(--brown); }
+
+.cp-tabs { display: inline-flex; padding: 4px; gap: 2px; background: var(--bg-section); border: 1px solid var(--border); border-radius: 10px; }
+.cp-tabs button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 8px 14px; border: 0; border-radius: 7px; background: transparent; color: var(--text-muted); font-size: 14px; font-weight: 500; cursor: pointer; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+.cp-tabs button:hover { color: var(--text); }
+.cp-tabs button[aria-selected="true"] { background: var(--bg-card); color: var(--text); box-shadow: var(--shadow); }
+.cp-tabs button span { font-size: 12px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--bg-section); display: inline-flex; align-items: center; justify-content: center; }
+
+.cp-group { font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--text-muted); letter-spacing: 0; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.cp-group span { font-weight: 500; color: var(--text-dim); }
+
+/* Vide */
+.cp-empty { text-align: center; padding: 56px 28px !important; display: flex; flex-direction: column; align-items: center; }
+.cp-empty__ring, .cp-done__ring { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--brown-line); color: var(--brown); display: inline-flex; align-items: center; justify-content: center; }
+.cp-empty h2 { font-size: 28px; margin: 20px 0 10px; }
+.cp-empty p { color: var(--text-muted); max-width: 380px; margin-bottom: 28px; }
+
+/* Carte de réservation */
+.cp-booking { overflow: hidden; }
+.cp-booking__head { display: flex; gap: 14px; align-items: flex-start; padding: 20px 22px 16px; }
+.cp-booking__icon { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--brown-line); color: var(--brown); display: inline-flex; align-items: center; justify-content: center; }
+.cp-booking__kind { font-size: 12px; color: var(--brown-dark); font-weight: 500; }
+.cp-booking__title { font-family: var(--font-display); font-size: 24px; margin-top: 2px; overflow-wrap: anywhere; }
+.cp-booking__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 13px; color: var(--text-muted); }
+.cp-booking__meta span { display: inline-flex; align-items: center; gap: 5px; }
+.cp-booking__bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 22px; border-top: 1px solid var(--border); background: var(--bg-input); }
+.cp-booking__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.cp-booking__extras { font-size: 12px; color: var(--text-muted); }
+.cp-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 999px; background: var(--brown-light); color: var(--brown-dark); }
+.cp-tag[data-off="true"] { background: var(--bg-section); color: var(--text-dim); }
+.cp-booking__body { padding: 18px 22px; border-top: 1px solid var(--border); }
+.cp-booking__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 22px; border-top: 1px solid var(--border); }
+.cp-textbtn { background: none; border: 0; font-size: 13px; color: var(--text-muted); cursor: pointer; min-height: 36px; padding: 0 6px; }
+.cp-textbtn:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.cp-textbtn[data-tone="red"] { color: var(--red); }
+.cp-confirm { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cp-confirm p { font-size: 14px; font-weight: 500; }
+.cp-confirm[data-tone="red"] p { color: var(--red); }
+.cp-confirm > div { display: flex; gap: 8px; }
+
+.cp-photos__label { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.cp-photos__label span { font-weight: 400; color: var(--text-dim); margin-left: 4px; }
+.cp-photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cp-photos .v-photo { aspect-ratio: 1; border: 1px solid var(--border); border-radius: 8px; padding: 0; cursor: zoom-in; }
+
+/* Étapes du formulaire */
+.cp-steps { list-style: none; display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+.cp-steps li { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-dim); }
+.cp-steps li + li::before { content: ""; width: 28px; height: 1px; background: var(--border-dark); margin-right: 2px; }
+.cp-steps__dot { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border-dark); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; }
+.cp-steps li[data-state="current"] { color: var(--text); font-weight: 500; }
+.cp-steps li[data-state="current"] .cp-steps__dot { border-color: var(--text); background: var(--text); color: var(--bg); }
+.cp-steps li[data-state="done"] { color: var(--text-muted); }
+.cp-steps li[data-state="done"] .cp-steps__dot { border-color: var(--brown); color: var(--brown); }
+
+/* Formulaire */
+.cp-form { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.cp-form__side { position: sticky; top: 84px; }
+.cp-row { display: flex; gap: 12px; }
+.cp-note { font-size: 13px; color: var(--text-muted); margin-top: -4px; }
+.cp-h2 { font-size: 30px; margin-bottom: 18px; }
+
+.cp-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cp-type { display: flex; flex-direction: column; align-items: flex-start; padding: 18px; min-height: 150px; }
+.cp-type__icon { color: var(--brown); margin-bottom: 14px; }
+.cp-type__name { font-family: var(--font-display); font-size: 24px; font-weight: 500; line-height: 1.1; }
+.cp-type__tag { font-size: 13px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; flex: 1; }
+.cp-type__from { font-size: 12px; color: var(--text-muted); margin-top: 12px; }
+
+.cp-sizes { display: grid; gap: 8px; margin-bottom: 16px; }
+.cp-size { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 6px; gap: 2px; }
+.cp-size__name { font-family: var(--font-display); font-size: 22px; font-weight: 500; line-height: 1.1; }
+.cp-size__detail { font-size: 11px; color: var(--text-muted); line-height: 1.3; }
+.cp-size__price { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+.cp-recur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cp-recur__item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 13px 14px; font-size: 14px; font-weight: 500; min-height: 48px; }
+.cp-recur__item em { font-family: var(--font-body); font-style: normal; font-size: 12px; font-weight: 600; color: var(--green); }
+.cp-recur__item small { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+
+.cp-extras { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Récapitulatif */
+.cp-summary { padding: 22px; }
+.cp-summary__kind { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--brown-dark); }
+.cp-summary__when { font-family: var(--font-display); font-size: 22px; margin-top: 4px; line-height: 1.2; }
+.cp-summary__rows { margin-top: 18px; border-top: 1px solid var(--border); }
+.cp-summary__rows > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.cp-summary__rows > div span:first-child { color: var(--text-muted); }
+.cp-summary__rows .is-discount span { color: var(--green) !important; }
+.cp-summary__total { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 16px 0 18px; }
+.cp-summary__total > span:first-child { font-size: 14px; font-weight: 500; }
+.cp-summary__total small { display: block; font-size: 12px; font-weight: 400; color: var(--text-muted); }
+.cp-summary__total > span:last-child { display: flex; align-items: baseline; gap: 8px; }
+.cp-summary__total s { font-size: 13px; color: var(--text-dim); }
+.cp-summary__actions { display: flex; flex-direction: column; gap: 8px; }
+
+.cp-dl > div { display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.cp-dl > div:first-child { border-top: 1px solid var(--border); }
+.cp-dl dt { color: var(--text-muted); }
+.cp-dl dd { font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+
+/* Confirmé */
+.cp-done { text-align: center; padding: 56px 28px !important; display: flex; flex-direction: column; align-items: center; }
+.cp-done h2 { font-size: 36px; margin: 22px 0 12px; }
+.cp-done h2 em { color: var(--brown); }
+.cp-done > p { color: var(--text-muted); max-width: 420px; margin-bottom: 24px; }
+.cp-done__recur { display: flex; gap: 12px; text-align: left; font-size: 14px; color: var(--text-muted); background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 28px; max-width: 440px; }
+.cp-done__recur svg { color: var(--brown); flex-shrink: 0; margin-top: 2px; }
+.cp-done__recur b { color: var(--text); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .cp-form { grid-template-columns: 1fr; }
+  .cp-form__side { position: static; }
+}
+@media (max-width: 560px) {
+  .cp-top { align-items: stretch; }
+  .cp-tabs { width: 100%; }
+  .cp-tabs button { flex: 1; justify-content: center; }
+  .cp-row { flex-direction: column; gap: 0; }
+  .cp-types { grid-template-columns: 1fr; }
+  .cp-type { min-height: 0; }
+  .cp-recur { grid-template-columns: 1fr; }
+  .cp-sizes { gap: 6px; }
+  .cp-booking__head, .cp-booking__bar, .cp-booking__body, .cp-booking__actions { padding-left: 16px; padding-right: 16px; }
+  .cp-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

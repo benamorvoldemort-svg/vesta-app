@@ -1,137 +1,174 @@
+import { Check, LogOut, UserRound } from 'lucide-react'
+
+export function Logo({ size = 22, tone = 'ink', onClick }) {
+  const color = tone === 'light' ? 'var(--text-on-ink)' : 'var(--text)'
+  const ring = tone === 'light' ? 'var(--brown-bright)' : 'var(--brown)'
+  return (
+    <span onClick={onClick} style={{ display:'inline-flex', alignItems:'center', gap:10, cursor: onClick ? 'pointer' : 'default', color }}>
+      <span aria-hidden="true" style={{
+        width:size + 8, height:size + 8, borderRadius:'50%', border:`1px solid ${ring}`,
+        display:'inline-flex', alignItems:'center', justifyContent:'center',
+        fontFamily:'var(--font-display)', fontStyle:'italic', fontWeight:500, fontSize:size * 0.78, color:ring, lineHeight:1,
+      }}>V</span>
+      <span style={{ fontFamily:'var(--font-display)', fontSize:size, fontWeight:500, letterSpacing:'0.01em', lineHeight:1 }}>Vesta</span>
+    </span>
+  )
+}
+
 export function Card({ children, className = '', onClick, style = {} }) {
   return (
-    <div onClick={onClick} style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius)', padding:'18px 20px', boxShadow:'var(--shadow)', cursor: onClick ? 'pointer' : 'default', transition:'all 0.2s ease', ...style }}
-      onMouseOver={onClick ? e => { e.currentTarget.style.boxShadow='var(--shadow-md)'; e.currentTarget.style.borderColor='var(--border-dark)' } : undefined}
-      onMouseOut={onClick ? e => { e.currentTarget.style.boxShadow='var(--shadow)'; e.currentTarget.style.borderColor='var(--border)' } : undefined}
-      className={className}>
+    <div onClick={onClick}
+      className={`v-card ${onClick ? 'v-card--link' : ''} ${className}`}
+      style={{ padding:'22px 24px', ...style }}>
       {children}
     </div>
   )
 }
 
-export function Badge({ children, variant = 'default' }) {
-  const styles = {
-    default: { background:'var(--bg-section)', color:'var(--text-muted)', border:'1px solid var(--border)' },
-    gold:    { background:'var(--brown-light)', color:'var(--brown)', border:'1px solid rgba(184,147,90,0.3)' },
-    teal:    { background:'var(--green-light)', color:'var(--green)', border:'1px solid rgba(107,158,120,0.3)' },
-    red:     { background:'var(--red-light)', color:'var(--red)', border:'1px solid rgba(192,97,79,0.25)' },
-    blue:    { background:'var(--blue-light)', color:'var(--blue)', border:'1px solid rgba(100,149,180,0.25)' },
-  }
-  return <span style={{ ...styles[variant]||styles.default, display:'inline-block', padding:'4px 10px', borderRadius:6, fontSize:11, fontWeight:600, letterSpacing:'0.04em', textTransform:'uppercase' }}>{children}</span>
+const BADGE = {
+  default: { background:'var(--bg-section)', color:'var(--text-muted)', dot:'var(--text-dim)' },
+  gold:    { background:'var(--brown-light)', color:'var(--brown-dark)', dot:'var(--brown)' },
+  teal:    { background:'var(--green-light)', color:'var(--green)', dot:'var(--green)' },
+  red:     { background:'var(--red-light)', color:'var(--red)', dot:'var(--red)' },
+  blue:    { background:'var(--blue-light)', color:'var(--blue)', dot:'var(--blue)' },
 }
 
-export function Button({ children, onClick, variant = 'primary', className = '', disabled = false, loading = false, size = 'md' }) {
-  const pad = size==='sm' ? '9px 16px' : size==='lg' ? '16px 24px' : '13px 20px'
-  const variants = {
-    primary: { background:'var(--brown)', color:'#FFF', boxShadow:'0 2px 10px rgba(184,147,90,0.25)' },
-    outline: { background:'transparent', color:'var(--brown)', border:'1.5px solid var(--brown)' },
-    ghost:   { background:'var(--bg-section)', color:'var(--text-muted)', border:'1px solid var(--border)' },
-    danger:  { background:'transparent', color:'var(--red)', border:'1px solid rgba(192,97,79,0.4)' },
-    green:   { background:'var(--green)', color:'#FFF' },
-  }
+export function Badge({ children, variant = 'default' }) {
+  const s = BADGE[variant] || BADGE.default
   return (
-    <button onClick={onClick} disabled={disabled||loading}
-      style={{ width:'100%', padding:pad, borderRadius:'var(--radius-sm)', fontFamily:"'DM Sans',sans-serif", fontWeight:600, fontSize:14, cursor:disabled||loading?'not-allowed':'pointer', opacity:disabled||loading?0.6:1, transition:'all 0.2s ease', border:'none', ...variants[variant]||variants.primary }}
-      onMouseOver={!disabled&&!loading ? e=>{ e.currentTarget.style.opacity='0.85'; e.currentTarget.style.transform='translateY(-1px)' } : undefined}
-      onMouseOut={!disabled&&!loading ? e=>{ e.currentTarget.style.opacity='1'; e.currentTarget.style.transform='translateY(0)' } : undefined}>
+    <span style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'4px 10px', borderRadius:999, fontSize:12, fontWeight:500, background:s.background, color:s.color, whiteSpace:'nowrap' }}>
+      <span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:s.dot }}/>
+      {children}
+    </span>
+  )
+}
+
+export function Button({ children, onClick, variant = 'primary', className = '', disabled = false, loading = false, size = 'md', block = true, type = 'button', icon: Icon }) {
+  return (
+    <button type={type} onClick={onClick} disabled={disabled || loading}
+      className={`v-btn v-btn--${variant} v-btn--${size} ${block ? 'v-btn--block' : ''} ${className}`}>
       {loading
-        ? <span style={{display:'flex',alignItems:'center',justifyContent:'center',gap:8}}><span style={{width:14,height:14,border:'2px solid rgba(255,255,255,0.3)',borderTop:'2px solid white',borderRadius:'50%',animation:'spin 0.8s linear infinite',display:'inline-block'}}/>Chargement...</span>
-        : children}
+        ? <><span aria-hidden="true" style={{ width:14, height:14, border:'2px solid currentColor', borderRightColor:'transparent', borderRadius:'50%', animation:'spin 0.8s linear infinite', display:'inline-block' }}/>Un instant…</>
+        : <>{Icon && <Icon size={16} strokeWidth={1.75} aria-hidden="true"/>}{children}</>}
     </button>
   )
 }
 
-export function Input({ label, hint, ...props }) {
+export function Input({ label, hint, id, ...props }) {
+  const fieldId = id || (label ? `f-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : undefined)
   return (
-    <div style={{marginBottom:14}}>
-      {label && <label style={{display:'block',fontSize:12,color:'var(--text-muted)',marginBottom:6,fontWeight:500}}>{label}</label>}
-      <input {...props} style={{width:'100%',background:'var(--bg-input)',border:'1px solid var(--border)',borderRadius:'var(--radius-sm)',padding:'12px 14px',color:'var(--text)',fontFamily:"'DM Sans',sans-serif",fontSize:14,outline:'none',transition:'all 0.2s'}}
-        onFocus={e=>{e.target.style.borderColor='var(--brown)';e.target.style.background='#fff'}}
-        onBlur={e=>{e.target.style.borderColor='var(--border)';e.target.style.background='var(--bg-input)'}}/>
-      {hint && <p style={{fontSize:11,color:'var(--text-dim)',marginTop:4}}>{hint}</p>}
+    <div style={{ marginBottom:16 }}>
+      {label && <label htmlFor={fieldId} style={{ display:'block', fontSize:13, color:'var(--text)', marginBottom:6, fontWeight:500 }}>{label}</label>}
+      <input id={fieldId} className="v-field" {...props}/>
+      {hint && <p style={{ fontSize:12, color:'var(--text-muted)', marginTop:6 }}>{hint}</p>}
     </div>
   )
 }
 
-export function Select({ label, children, ...props }) {
+export function Select({ label, children, id, ...props }) {
+  const fieldId = id || (label ? `s-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : undefined)
   return (
-    <div style={{marginBottom:14}}>
-      {label && <label style={{display:'block',fontSize:12,color:'var(--text-muted)',marginBottom:6,fontWeight:500}}>{label}</label>}
-      <select {...props} style={{width:'100%',background:'var(--bg-input)',border:'1px solid var(--border)',borderRadius:'var(--radius-sm)',padding:'12px 14px',color:'var(--text)',fontFamily:"'DM Sans',sans-serif",fontSize:14,outline:'none'}}>{children}</select>
+    <div style={{ marginBottom:16 }}>
+      {label && <label htmlFor={fieldId} style={{ display:'block', fontSize:13, color:'var(--text)', marginBottom:6, fontWeight:500 }}>{label}</label>}
+      <select id={fieldId} className="v-field" {...props}>{children}</select>
     </div>
   )
 }
 
-export function SectionLabel({ children, className = '' }) {
-  return <p style={{fontSize:11,fontWeight:600,color:'var(--brown)',textTransform:'uppercase',letterSpacing:'0.10em',marginBottom:12}} className={className}>{children}</p>
+export function SectionLabel({ children, className = '', aside }) {
+  return (
+    <div className={className} style={{ display:'flex', alignItems:'baseline', justifyContent:'space-between', gap:12, marginBottom:14 }}>
+      <h3 style={{ fontFamily:'var(--font-body)', fontSize:14, fontWeight:600, color:'var(--text)', letterSpacing:0, lineHeight:1.3 }}>{children}</h3>
+      {aside && <span style={{ fontSize:12, color:'var(--text-muted)' }}>{aside}</span>}
+    </div>
+  )
 }
 
-export function Divider() {
-  return <div style={{height:1,background:'var(--border)',margin:'16px 0'}}/>
+export function Divider({ space = 24 }) {
+  return <div role="separator" style={{ height:1, background:'var(--border)', margin:`${space}px 0` }}/>
 }
 
 export function StatusTracker({ steps, currentStatus }) {
   const currentIdx = steps.findIndex(s => s.key === currentStatus)
   return (
-    <div style={{display:'flex',flexDirection:'column'}}>
+    <ol style={{ listStyle:'none', display:'flex', flexDirection:'column' }}>
       {steps.map((step, i) => {
         const isDone = i < currentIdx, isCurrent = i === currentIdx
         return (
-          <div key={step.key} style={{display:'flex',gap:14,position:'relative',paddingBottom:i<steps.length-1?20:0}}>
-            {i<steps.length-1 && <div style={{position:'absolute',left:9,top:20,bottom:0,width:2,background:isDone?'var(--brown)':'var(--border)',borderRadius:1,transition:'background 0.4s'}}/>}
-            <div style={{width:20,height:20,borderRadius:'50%',flexShrink:0,marginTop:2,background:isDone?'var(--brown)':isCurrent?'var(--brown-light)':'var(--bg-section)',border:`2px solid ${isDone||isCurrent?'var(--brown)':'var(--border)'}`,display:'flex',alignItems:'center',justifyContent:'center',boxShadow:isCurrent?'0 0 0 4px var(--brown-light)':'none',zIndex:1,transition:'all 0.3s'}}>
-              {isDone && <span style={{fontSize:9,color:'#fff',fontWeight:900}}>✓</span>}
-            </div>
+          <li key={step.key} style={{ display:'flex', gap:14, position:'relative', paddingBottom: i < steps.length - 1 ? 18 : 0 }}>
+            {i < steps.length - 1 && <span aria-hidden="true" style={{ position:'absolute', left:9, top:22, bottom:2, width:1, background: isDone ? 'var(--text)' : 'var(--border)' }}/>}
+            <span aria-hidden="true" style={{
+              width:19, height:19, borderRadius:'50%', flexShrink:0, marginTop:1,
+              background: isDone ? 'var(--text)' : 'var(--bg-card)',
+              border: `1px solid ${isDone || isCurrent ? 'var(--text)' : 'var(--border-dark)'}`,
+              display:'flex', alignItems:'center', justifyContent:'center', zIndex:1,
+            }}>
+              {isDone && <Check size={11} strokeWidth={2.5} color="var(--bg)"/>}
+              {isCurrent && <span style={{ width:7, height:7, borderRadius:'50%', background:'var(--brown)' }}/>}
+            </span>
             <div>
-              <p style={{fontSize:13,fontWeight:600,color:isCurrent?'var(--text)':isDone?'var(--brown)':'var(--text-dim)',transition:'color 0.3s'}}>{step.label}</p>
-              <p style={{fontSize:11,color:'var(--text-dim)',marginTop:2}}>{isCurrent?step.desc:isDone?'✓ Complété':'—'}</p>
+              <p style={{ fontSize:14, fontWeight: isCurrent ? 600 : 500, color: isCurrent || isDone ? 'var(--text)' : 'var(--text-dim)' }}>{step.label}</p>
+              {isCurrent && step.desc && <p style={{ fontSize:13, color:'var(--text-muted)', marginTop:2 }}>{step.desc}</p>}
             </div>
-          </div>
+          </li>
         )
       })}
-    </div>
+    </ol>
   )
 }
 
 export function LiveDot() {
-  return <span style={{display:'inline-block',width:8,height:8,borderRadius:'50%',background:'var(--green)',animation:'pulse 2s infinite',flexShrink:0}}/>
+  return <span style={{ display:'inline-block', width:8, height:8, borderRadius:'50%', background:'var(--green)', animation:'pulse 2s infinite', flexShrink:0 }}/>
 }
 
 export function PriceTag({ amount, size = 'lg' }) {
-  const sizes = { sm:16, md:22, lg:30, xl:40 }
-  return <span style={{fontFamily:"'Cormorant Garamond',serif",fontWeight:600,fontSize:sizes[size],color:'var(--brown)',letterSpacing:'-0.01em'}}>{amount}$</span>
+  const sizes = { sm:17, md:22, lg:30, xl:38 }
+  return (
+    <span style={{ fontFamily:'var(--font-display)', fontWeight:500, fontSize:sizes[size], color:'var(--text)', letterSpacing:'-0.01em', fontVariantNumeric:'lining-nums', whiteSpace:'nowrap' }}>
+      {amount}<span style={{ fontSize:'0.62em', marginLeft:2, color:'var(--text-muted)' }}>$</span>
+    </span>
+  )
 }
 
 export function Toast({ message, show }) {
   return (
-    <div style={{position:'fixed',bottom:32,left:'50%',transform:`translateX(-50%) translateY(${show?0:80}px)`,background:'var(--text)',color:'var(--bg)',padding:'12px 24px',borderRadius:30,fontWeight:600,fontSize:13,boxShadow:'0 8px 32px rgba(61,44,30,0.2)',zIndex:9998,transition:'transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s',opacity:show?1:0,whiteSpace:'nowrap',pointerEvents:'none',display:'flex',alignItems:'center',gap:8}}>
-      <span style={{width:6,height:6,borderRadius:'50%',background:'var(--brown)',display:'inline-block'}}/>
+    <div role="status" aria-live="polite" style={{
+      position:'fixed', bottom:28, left:'50%', transform:`translateX(-50%) translateY(${show ? 0 : 16}px)`,
+      background:'var(--bg-ink)', color:'var(--text-on-ink)', padding:'12px 18px', borderRadius:'var(--radius-sm)',
+      fontWeight:500, fontSize:14, boxShadow:'var(--shadow-md)', zIndex:9998,
+      transition:'transform 240ms var(--ease), opacity 200ms var(--ease)', opacity: show ? 1 : 0,
+      maxWidth:'calc(100vw - 32px)', pointerEvents:'none', display:'flex', alignItems:'center', gap:10,
+    }}>
+      <span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'var(--brown-bright)', flexShrink:0 }}/>
       {message}
     </div>
   )
 }
 
 export function Header({ userName, onLogout, onProfile, role }) {
+  const initials = (userName || '').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
   return (
-    <header style={{
-      background: 'var(--bg-card)', borderBottom: '1px solid var(--border)',
-      padding: '0 16px', height: 52, display: 'flex', alignItems: 'center',
-      justifyContent: 'space-between', flexShrink: 0, gap: 8,
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-        <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 18, fontWeight: 600, fontStyle: 'italic', color: 'var(--brown)', whiteSpace: 'nowrap' }}>Vesta</span>
-        {role && <span style={{ fontSize: 10, color: 'var(--text-dim)', background: 'var(--bg-section)', padding: '2px 8px', borderRadius: 20, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>{role}</span>}
-      </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-        {userName && <span style={{ fontSize: 12, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 120 }}>{userName}</span>}
-        {onProfile && (
-          <button onClick={onProfile} style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', color: 'var(--brown)', fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0, fontWeight: 600 }}>
-            Profil
-          </button>
-        )}
-        <button onClick={onLogout} style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-muted)', fontSize: 12, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 }}>
-          Déco
-        </button>
+    <header style={{ background:'rgba(248,244,238,0.92)', backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)', borderBottom:'1px solid var(--border)', position:'sticky', top:0, zIndex:50, flexShrink:0 }}>
+      <div style={{ maxWidth:1200, margin:'0 auto', padding:'0 var(--gutter)', height:60, display:'flex', alignItems:'center', justifyContent:'space-between', gap:12 }}>
+        <div style={{ display:'flex', alignItems:'center', gap:12, minWidth:0 }}>
+          <Logo size={20}/>
+          {role && <span style={{ fontSize:12, color:'var(--text-muted)', borderLeft:'1px solid var(--border)', paddingLeft:12, whiteSpace:'nowrap' }}>{role}</span>}
+        </div>
+        <div style={{ display:'flex', alignItems:'center', gap:6, minWidth:0 }}>
+          {onProfile && (
+            <button onClick={onProfile} className="v-btn v-btn--sm" style={{ background:'transparent', color:'var(--text)', gap:10, paddingLeft:6 }} aria-label="Mon profil">
+              <span aria-hidden="true" style={{ width:30, height:30, borderRadius:'50%', background:'var(--bg-section)', border:'1px solid var(--border)', display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:600, color:'var(--brown-dark)' }}>
+                {initials || <UserRound size={14}/>}
+              </span>
+              {userName && <span className="hide-sm" style={{ maxWidth:140, overflow:'hidden', textOverflow:'ellipsis' }}>{userName}</span>}
+            </button>
+          )}
+          {onLogout && (
+            <button onClick={onLogout} className="v-btn v-btn--sm" style={{ background:'transparent', color:'var(--text-muted)' }} aria-label="Se déconnecter" title="Se déconnecter">
+              <LogOut size={16} strokeWidth={1.75}/>
+            </button>
+          )}
+        </div>
       </div>
     </header>
   )
