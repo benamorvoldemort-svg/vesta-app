@@ -1,16 +1,17 @@
 import { useNavigate, Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
+import { SERVICE_LIST } from '../config/services'
 
 const SERVICES = [
-  { icon: '🏠', title: 'Ménage régulier', desc: 'Nettoyage complet de votre condo chaque semaine ou aux deux semaines.' },
-  { icon: '✨', title: 'Grand ménage', desc: 'Nettoyage en profondeur de printemps ou avant un déménagement.' },
-  { icon: '🛋️', title: 'Post-construction', desc: 'Nettoyage après rénovations pour un condo impeccable.' },
+  { icon: '🏠', title: 'Ménage résidentiel', desc: 'Condo, appartement ou maison : un nettoyage complet chaque semaine, aux deux semaines ou une seule fois.' },
+  { icon: '🍽️', title: 'Ménage de restaurant', desc: 'Salle, cuisine, toilettes et vitrines, après la fermeture ou avant l\'ouverture.' },
+  { icon: '✨', title: 'Grand ménage', desc: 'Nettoyage en profondeur avant un déménagement, une inspection ou une réouverture.' },
 ]
 
 const STEPS_HOW = [
-  { num: '01', title: 'Réservez en ligne', desc: 'Choisissez votre logement, vos options et votre date en 2 minutes.' },
-  { num: '02', title: 'On envoie un pro', desc: 'Un travailleur vérifié de Griffintown arrive à l\'heure convenue.' },
-  { num: '03', title: 'Profitez', desc: 'Votre condo est impeccable. Photos avant/après incluses.' },
+  { num: '01', title: 'Réservez en ligne', desc: 'Choisissez résidentiel ou restaurant, la taille, vos options et votre créneau.' },
+  { num: '02', title: 'On envoie un pro', desc: 'Un prestataire vérifié arrive à l\'heure convenue, même après la fermeture.' },
+  { num: '03', title: 'Profitez', desc: 'Votre espace est impeccable. Photos avant/après incluses.' },
 ]
 
 const REVIEWS = [
@@ -73,14 +74,14 @@ export default function LandingPage() {
 
         <div style={{ maxWidth: 720, textAlign: 'center' }} className="animate-fade-up">
           <div style={{ display: 'inline-block', background: 'var(--brown-light)', border: '1px solid rgba(184,147,90,0.3)', borderRadius: 20, padding: '6px 16px', fontSize: 12, fontWeight: 600, color: 'var(--brown)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 24 }}>
-            ✨ Griffintown · Montréal
+            ✨ Résidentiel · Restaurants · Montréal
           </div>
           <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 'clamp(48px, 8vw, 88px)', fontWeight: 600, fontStyle: 'italic', lineHeight: 1.05, letterSpacing: '-0.02em', marginBottom: 24, color: 'var(--text)' }}>
-            Un condo propre,<br/>
-            <span style={{ color: 'var(--brown)' }}>sans effort.</span>
+            Chez vous ou au resto,<br/>
+            <span style={{ color: 'var(--brown)' }}>propre sans effort.</span>
           </h1>
           <p style={{ fontSize: 18, color: 'var(--text-muted)', lineHeight: 1.7, marginBottom: 40, maxWidth: 520, margin: '0 auto 40px' }}>
-            Réservez un ménage professionnel en 2 minutes. Des travailleurs vérifiés de votre quartier, disponibles 7 jours sur 7.
+            Réservez un ménage professionnel en 2 minutes, pour votre logement ou votre restaurant. Des prestataires vérifiés, de jour comme après la fermeture.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <button onClick={() => navigate('/login')} style={{ padding: '16px 36px', borderRadius: 12, border: 'none', background: 'var(--brown)', color: 'white', fontSize: 16, fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 20px rgba(184,147,90,0.35)', transition: 'all 0.2s', fontFamily: "'DM Sans', sans-serif" }}
@@ -110,12 +111,19 @@ export default function LandingPage() {
       </section>
 
       {/* PRICING BANNER */}
-      <section style={{ background: 'var(--brown)', padding: '20px 24px' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto', display: 'flex', justifyContent: 'center', gap: 48, flexWrap: 'wrap' }}>
-          {[{ size: 'Studio', price: '109$' }, { size: '3½', price: '129$' }, { size: '4½', price: '149$' }, { size: '5½', price: '189$' }].map(p => (
-            <div key={p.size} style={{ textAlign: 'center' }}>
-              <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 28, fontWeight: 600, color: 'white', lineHeight: 1 }}>{p.price}</p>
-              <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 2 }}>{p.size}</p>
+      <section style={{ background: 'var(--brown)', padding: '28px 24px' }}>
+        <div style={{ maxWidth: 960, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 28 }}>
+          {SERVICE_LIST.map(t => (
+            <div key={t.key}>
+              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.8)', marginBottom: 12, textAlign: 'center' }}>{t.icon} {t.label}</p>
+              <div style={{ display: 'flex', justifyContent: 'center', gap: 28, flexWrap: 'wrap' }}>
+                {t.sizes.map(p => (
+                  <div key={p.label} style={{ textAlign: 'center' }}>
+                    <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 28, fontWeight: 600, color: 'white', lineHeight: 1 }}>{p.price}$</p>
+                    <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 2 }}>{p.label}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           ))}
         </div>
@@ -187,10 +195,10 @@ export default function LandingPage() {
       <section style={{ padding: '96px 24px', background: 'linear-gradient(135deg, #F3EDE5, #EDE6DC)' }}>
         <div style={{ maxWidth: 600, margin: '0 auto', textAlign: 'center' }}>
           <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 'clamp(36px, 5vw, 56px)', fontStyle: 'italic', fontWeight: 600, marginBottom: 20 }}>
-            Prêt pour un condo<br/><span style={{ color: 'var(--brown)' }}>impeccable?</span>
+            Prêt pour un espace<br/><span style={{ color: 'var(--brown)' }}>impeccable?</span>
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: 16, lineHeight: 1.7, marginBottom: 40 }}>
-            Rejoignez +200 résidents de Griffintown qui font confiance à Vesta.
+            Résidents et restaurateurs de Montréal font confiance à Vesta.
           </p>
           <button onClick={() => navigate('/login')} style={{ padding: '18px 48px', borderRadius: 12, border: 'none', background: 'var(--brown)', color: 'white', fontSize: 16, fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 20px rgba(184,147,90,0.35)', transition: 'all 0.2s', fontFamily: "'DM Sans', sans-serif" }}
             onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 28px rgba(184,147,90,0.4)' }}

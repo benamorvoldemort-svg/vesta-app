@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]))
+
 const GRIFFINTOWN_CENTER = { lat: 45.4909, lng: -73.5698 }
 
 const GRIFFINTOWN_POSITIONS = [
@@ -111,9 +113,10 @@ export default function VestaMap({ jobs, onJobSelect, selectedJob, workerLocatio
 
         const content = `
           <div style="font-family:'DM Sans',sans-serif;padding:4px;min-width:200px;">
-            <p style="font-weight:700;font-size:14px;color:#3D2C1E;margin:0 0 4px 0">${job.address}</p>
-            <p style="font-size:12px;color:#8C7B6B;margin:0 0 8px 0">${job.size} · ${job.date} à ${job.time}</p>
-            <p style="font-size:22px;font-weight:600;color:#B8935A;margin:0 0 10px 0">${job.price}$</p>
+            <p style="font-size:11px;font-weight:700;color:#B8935A;margin:0 0 2px 0">${job.serviceType === 'restaurant' ? '🍽️ Restaurant' : '🏠 Résidentiel'}</p>
+            <p style="font-weight:700;font-size:14px;color:#3D2C1E;margin:0 0 4px 0">${job.businessName ? esc(job.businessName) + ' — ' : ''}${esc(job.address)}</p>
+            <p style="font-size:12px;color:#8C7B6B;margin:0 0 8px 0">${esc(job.size)} · ${esc(job.date)} à ${esc(job.time)}</p>
+            <p style="font-size:22px;font-weight:600;color:#B8935A;margin:0 0 10px 0">${esc(job.price)}$</p>
             <button id="accept-btn-${job.id}" style="width:100%;padding:10px;background:#B8935A;color:white;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;">
               ✅ Accepter la mission
             </button>

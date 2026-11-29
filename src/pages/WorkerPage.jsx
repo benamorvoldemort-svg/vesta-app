@@ -11,9 +11,8 @@ import ChatDrawer from '../components/ChatDrawer'
 import PhotoUploader from '../components/PhotoUploader'
 import { List, Map } from 'lucide-react'
 import { useToast } from '../hooks/useToast'
+import { SERVICE_LIST, getServiceType, getEstimatedHours, getExtraLabels } from '../config/services'
 
-// Estimated hours per condo size
-const SIZE_HOURS = { 'Studio': 1.5, '3½': 2, '4½': 2.5, '5½': 3 }
 const DAY_NAMES = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi']
 
 function StatCard({ icon, label, value, sub, accent }) {
@@ -42,7 +41,7 @@ function StatsView({ completedBookings, reviews, profile }) {
   const weekRevenue = Math.round(weekJobs.reduce((s, b) => s + (b.price || 0) * 0.8, 0))
   const monthRevenue = Math.round(monthJobs.reduce((s, b) => s + (b.price || 0) * 0.8, 0))
   const totalRevenue = Math.round(completedBookings.reduce((s, b) => s + (b.price || 0) * 0.8, 0))
-  const weekHours = weekJobs.reduce((s, b) => s + (SIZE_HOURS[b.size] || 2), 0).toFixed(1)
+  const weekHours = weekJobs.reduce((s, b) => s + (b.estimatedHours || getEstimatedHours(b)), 0).toFixed(1)
 
   // Best day of week this month
   const dayCounts = Array(7).fill(0)
@@ -146,6 +145,8 @@ export default function WorkerPage() {
   const [showChat, setShowChat] = useState(false)
   const [reviews, setReviews] = useState([])
   const [completedBookings, setCompletedBookings] = useState([])
+  const [typeFilter, setTypeFilter] = useState('all')
+  const visibleJobs = typeFilter === 'all' ? jobs : jobs.filter(j => getServiceType(j).key === typeFilter)
 
   useEffect(() => {
     if (!navigator.geolocation) return
@@ -251,7 +252,7 @@ export default function WorkerPage() {
       {!activeJob && (
         <div style={{ display:'flex', background:'var(--bg-card)', borderBottom:'1px solid var(--border)', padding:'6px 12px', gap:8 }}>
           <button onClick={() => setMobileView('list')} style={{ flex:1, padding:'8px', borderRadius:8, border:'none', background: mobileView==='list' ? 'var(--brown)' : 'var(--bg-section)', color: mobileView==='list' ? 'white' : 'var(--text-muted)', fontSize:13, fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:6 }}>
-            <List size={14}/> Liste ({jobs.length})
+            <List size={14}/> Liste ({visibleJobs.length})
           </button>
           <button onClick={() => setMobileView('map')} style={{ flex:1, padding:'8px', borderRadius:8, border:'none', background: mobileView==='map' ? 'var(--brown)' : 'var(--bg-section)', color: mobileView==='map' ? 'white' : 'var(--text-muted)', fontSize:13, fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:6 }}>
             <Map size={14}/> Carte
@@ -273,8 +274,11 @@ export default function WorkerPage() {
               </span>
               <PriceTag amount={activeJob.price} size="md"/>
             </div>
-            <p style={{ fontWeight:600, fontSize:15, color:'var(--text)' }}>{activeJob.address}</p>
-            <p style={{ fontSize:12, color:'var(--text-muted)', marginTop:2 }}>{activeJob.size}</p>
+            <p style={{ fontSize:11, fontWeight:700, color:'var(--brown)', marginTop:6 }}>{getServiceType(activeJob).icon} {getServiceType(activeJob).label}</p>
+            {activeJob.businessName && <p style={{ fontWeight:700, fontSize:16, color:'var(--text)', marginTop:2 }}>{activeJob.businessName}</p>}
+            <p style={{ fontWeight: activeJob.businessName ? 400 : 600, fontSize:15, color:'var(--text)' }}>{activeJob.address}</p>
+            <p style={{ fontSize:12, color:'var(--text-muted)', marginTop:2 }}>{activeJob.size} · {activeJob.date} à {activeJob.time} · ~{activeJob.estimatedHours || getEstimatedHours(activeJob)} h</p>
+            {activeJob.extras?.length > 0 && <p style={{ fontSize:12, color:'var(--text-muted)', marginTop:4 }}>Options : {getExtraLabels(activeJob).join(' · ')}</p>}
           </div>
 
           <button
@@ -324,20 +328,34 @@ export default function WorkerPage() {
       {/* List view */}
       {!activeJob && mobileView==='list' && (
         <div style={{ flex:1, overflowY:'auto', padding:12 }}>
-          {jobs.length===0 ? (
+          <div style={{ display:'flex', gap:6, marginBottom:12, flexWrap:'wrap' }}>
+            {[{ key:'all', label:'Tous' }, ...SERVICE_LIST.map(t => ({ key:t.key, label:`${t.icon} ${t.label}` }))].map(f => (
+              <button key={f.key} onClick={() => setTypeFilter(f.key)} aria-pressed={typeFilter===f.key} style={{
+                padding:'6px 12px', borderRadius:20, fontSize:12, fontWeight:600, cursor:'pointer',
+                border:`1.5px solid ${typeFilter===f.key ? 'var(--brown)' : 'var(--border)'}`,
+                background: typeFilter===f.key ? 'var(--brown-light)' : 'var(--bg-card)',
+                color: typeFilter===f.key ? 'var(--brown)' : 'var(--text-muted)',
+              }}>{f.label}</button>
+            ))}
+          </div>
+          {visibleJobs.length===0 ? (
             <div style={{ textAlign:'center', padding:'64px 16px' }}>
               <p style={{ fontSize:40, marginBottom:12 }}>🔍</p>
               <p style={{ fontFamily:"'Cormorant Garamond',serif", fontStyle:'italic', fontSize:22, marginBottom:6 }}>Aucune mission</p>
               <p style={{ color:'var(--text-muted)', fontSize:13 }}>Nouvelles demandes en temps réel</p>
             </div>
-          ) : jobs.map((job) => (
+          ) : visibleJobs.map((job) => (
             <Card key={job.id} onClick={()=>setSelectedJob(selectedJob?.id===job.id?null:job)} style={{ marginBottom:10 }}>
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:8 }}>
-                <p style={{ fontWeight:600, fontSize:14 }}>{job.address}</p>
+                <div style={{ minWidth:0 }}>
+                  <p style={{ fontSize:11, fontWeight:700, color:'var(--brown)', marginBottom:2 }}>{getServiceType(job).icon} {getServiceType(job).label}</p>
+                  {job.businessName && <p style={{ fontWeight:700, fontSize:14 }}>{job.businessName}</p>}
+                  <p style={{ fontWeight: job.businessName ? 400 : 600, fontSize: job.businessName ? 13 : 14, color: job.businessName ? 'var(--text-muted)' : 'var(--text)' }}>{job.address}</p>
+                </div>
                 <Badge variant="gold">Nouveau</Badge>
               </div>
               <div style={{ display:'flex', gap:12, fontSize:12, color:'var(--text-muted)', marginBottom:10, flexWrap:'wrap' }}>
-                <span>🏠 {job.size}</span><span>📅 {job.date}</span><span>⏰ {job.time}</span>
+                <span>📐 {job.size}</span><span>📅 {job.date}</span><span>⏰ {job.time}</span><span>⏱ ~{job.estimatedHours || getEstimatedHours(job)} h</span>
               </div>
               <PriceTag amount={job.price} size="md"/>
               {selectedJob?.id===job.id && (
@@ -360,7 +378,7 @@ export default function WorkerPage() {
       {!activeJob && mobileView==='map' && (
         <div style={{ flex:1, position:'relative' }}>
           <VestaMap
-            jobs={jobs}
+            jobs={visibleJobs}
             onJobSelect={(job) => { setSelectedJob(job); setMobileView('list') }}
             selectedJob={selectedJob}
             workerLocation={workerLocation}

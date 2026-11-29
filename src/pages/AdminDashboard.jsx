@@ -137,7 +137,7 @@ export default function AdminDashboard() {
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    {['Date', 'Adresse', 'Taille', 'Prix', 'Statut'].map(h => (
+                    {['Date', 'Adresse', 'Type · Taille', 'Prix', 'Statut'].map(h => (
                       <th key={h} style={{ padding: '8px 12px', textAlign: 'left', fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</th>
                     ))}
                   </tr>
@@ -149,7 +149,7 @@ export default function AdminDashboard() {
                       onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
                       <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>{b.date}</td>
                       <td style={{ padding: '10px 12px', fontWeight: 600, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.address}</td>
-                      <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>{b.size || b.type || '—'}</td>
+                      <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>{b.serviceType === 'restaurant' ? '🍽️' : '🏠'} {b.size || b.type || '—'}</td>
                       <td style={{ padding: '10px 12px' }}><PriceTag amount={b.price} size="sm" /></td>
                       <td style={{ padding: '10px 12px' }}><Badge variant={STATUS_BADGE[b.status] ?? 'default'}>{STATUS_LABEL[b.status] ?? b.status}</Badge></td>
                     </tr>
@@ -181,7 +181,7 @@ export default function AdminDashboard() {
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>
                   <tr style={{ borderBottom: '2px solid var(--border)' }}>
-                    {['Date', 'Adresse', 'ClientID', 'PrestataireID', 'Taille', 'Prix', 'Statut', 'Action'].map(h => (
+                    {['Date', 'Adresse', 'ClientID', 'PrestataireID', 'Type · Taille', 'Prix', 'Statut', 'Action'].map(h => (
                       <th key={h} style={{ padding: '8px 12px', textAlign: 'left', fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>{h}</th>
                     ))}
                   </tr>
@@ -195,7 +195,7 @@ export default function AdminDashboard() {
                       <td style={{ padding: '10px 12px', fontWeight: 600, maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.address}</td>
                       <td style={{ padding: '10px 12px', fontFamily: 'monospace', fontSize: 11, color: 'var(--text-muted)' }}>{b.clientId?.slice(-6)}</td>
                       <td style={{ padding: '10px 12px', fontFamily: 'monospace', fontSize: 11, color: 'var(--text-muted)' }}>{(b.workerId || b.prestataireId)?.slice(-6) || '—'}</td>
-                      <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>{b.size || b.type || '—'}</td>
+                      <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>{b.serviceType === 'restaurant' ? '🍽️' : '🏠'} {b.size || b.type || '—'}</td>
                       <td style={{ padding: '10px 12px' }}><PriceTag amount={b.price} size="sm" /></td>
                       <td style={{ padding: '10px 12px' }}><Badge variant={STATUS_BADGE[b.status] ?? 'default'}>{STATUS_LABEL[b.status] ?? b.status}</Badge></td>
                       <td style={{ padding: '10px 12px' }}>

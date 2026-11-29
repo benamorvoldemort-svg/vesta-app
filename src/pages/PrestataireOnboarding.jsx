@@ -7,7 +7,7 @@ import { uploadPhoto } from '../firebase/photoService'
 import { Card, Button, Input, SectionLabel, Divider } from '../components/ui'
 
 const TYPES_NETTOYAGE = [
-  'Résidentiel', 'Commercial', 'Post-déménagement', 'Post-construction', 'Bureaux', 'Airbnb / locations courte durée',
+  'Résidentiel', 'Restaurant', 'Commercial', 'Post-déménagement', 'Post-construction', 'Bureaux', 'Airbnb / locations courte durée',
 ]
 const EQUIPEMENTS = [
   'Aspirateur', 'Serpillière / vadrouille', 'Produits de nettoyage', 'Chiffons microfibre', 'Escabeau', 'Équipements industriels',

@@ -8,23 +8,10 @@ import ChatDrawer from '../components/ChatDrawer'
 import ReviewModal from '../components/ReviewModal'
 import Lightbox from '../components/Lightbox'
 import { useToast } from '../hooks/useToast'
+import { SERVICE_TYPES, SERVICE_LIST, RECURRENCES, getServiceType, getExtraLabels } from '../config/services'
 
 const createCheckoutSession = () => new Promise(resolve => setTimeout(() => resolve({ success: true }), 1200))
 
-const SIZES = [{ label:'Studio', price:109 }, { label:'3½', price:129 }, { label:'4½', price:149 }, { label:'5½', price:189 }]
-const RECURRENCES = [
-  { key:'once',      label:'Une seule fois', icon:'1️⃣', discount:0 },
-  { key:'weekly',    label:'Toutes les semaines', icon:'🔄', discount:10 },
-  { key:'biweekly',  label:'Toutes les 2 semaines', icon:'🔄', discount:7 },
-  { key:'monthly',   label:'1x par mois', icon:'🔄', discount:5 },
-]
-const EXTRAS = [
-  { key:'oven',     label:'Four',            icon:'🔥', price:20 },
-  { key:'fridge',   label:'Frigo',           icon:'❄️', price:15 },
-  { key:'windows',  label:'Fenêtres',        icon:'🪟', price:25 },
-  { key:'petHair',  label:"Poils d'animaux", icon:'🐾', price:10 },
-  { key:'sameDay',  label:'Même jour',       icon:'⚡', price:25 },
-]
 const STEPS = [
   { key:'Requested',  label:'Demande créée',      desc:"Recherche d'un prestataire..." },
   { key:'Assigned',   label:'Prestataire assigné', desc:'En route vers vous' },
@@ -40,9 +27,11 @@ export default function ClientPage() {
   const [view, setView] = useState('bookings')
   const [bookings, setBookings] = useState([])
   const [step, setStep] = useState(1)
-  const [size, setSize] = useState(SIZES[0])
+  const [serviceType, setServiceType] = useState('residential')
+  const service = SERVICE_TYPES[serviceType]
+  const [size, setSize] = useState(service.sizes[0])
   const [extras, setExtras] = useState({})
-  const [form, setForm] = useState({ address:'', postalCode:'', date:'', time:'10:00' })
+  const [form, setForm] = useState({ address:'', postalCode:'', date:'', time:service.defaultTime, businessName:'' })
   const [paying, setPaying] = useState(false)
   const { toast, notify } = useToast()
   const [chatBookingId, setChatBookingId] = useState(null)
@@ -51,11 +40,27 @@ export default function ClientPage() {
   const [lightboxUrl, setLightboxUrl] = useState(null)
   const [recurrence, setRecurrence] = useState(RECURRENCES[0])
   const [confirmStopId, setConfirmStopId] = useState(null)
-  const baseTotal = size.price + EXTRAS.filter(e => extras[e.key]).reduce((s, e) => s + e.price, 0)
+  const selectedExtras = service.extras.filter(e => extras[e.key])
+  const baseTotal = size.price + selectedExtras.reduce((s, e) => s + e.price, 0)
   const discount = recurrence.discount > 0 ? Math.round(baseTotal * recurrence.discount / 100) : 0
   const total = baseTotal - discount
 
   useEffect(() => { if (!profile) return; return listenClientBookings(profile.uid, setBookings) }, [profile])
+
+  function selectServiceType(key) {
+    if (key === serviceType) return
+    const next = SERVICE_TYPES[key]
+    setServiceType(key)
+    setSize(next.sizes[0])
+    setExtras({})
+    setForm(f => ({ ...f, time: next.defaultTime }))
+  }
+
+  function validateStep1() {
+    if (!form.address || !form.date) return 'Remplis tous les champs'
+    if (service.requiresBusinessName && !form.businessName.trim()) return "Indique le nom de l'établissement"
+    return null
+  }
 
   async function handleCancel(bookingId) {
     const booking = bookings.find(b => b.id === bookingId)
@@ -82,12 +87,16 @@ export default function ClientPage() {
   }
 
   async function handlePay() {
-    if (!form.address || !form.date) { notify('Remplis tous les champs'); return }
+    const error = validateStep1()
+    if (error) { notify(error); return }
     setPaying(true)
     await createCheckoutSession()
     await createBooking(profile.uid, {
+      serviceType,
+      ...(service.requiresBusinessName ? { businessName: form.businessName.trim() } : {}),
       address: form.address, postalCode: form.postalCode,
-      size: size.label, extras: EXTRAS.filter(e => extras[e.key]).map(e => e.key),
+      size: size.label, estimatedHours: size.hours,
+      extras: selectedExtras.map(e => e.key),
       price: total, date: form.date, time: form.time,
       recurrence: recurrence.key,
       recurrenceDiscount: recurrence.discount,
@@ -97,8 +106,8 @@ export default function ClientPage() {
   }
 
   function reset() {
-    setStep(1); setSize(SIZES[0]); setExtras({})
-    setForm({ address:'', postalCode:'', date:'', time:'10:00' })
+    setStep(1); setServiceType('residential'); setSize(SERVICE_TYPES.residential.sizes[0]); setExtras({})
+    setForm({ address:'', postalCode:'', date:'', time:SERVICE_TYPES.residential.defaultTime, businessName:'' })
     setRecurrence(RECURRENCES[0]); setView('bookings')
   }
 
@@ -112,7 +121,7 @@ export default function ClientPage() {
           <h2 style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:30, fontWeight:600, fontStyle:'italic', color:'var(--text)' }}>
             Bonjour, {profile?.displayName?.split(' ')[0]}!
           </h2>
-          <p style={{ color:'var(--text-muted)', fontSize:13, marginTop:4 }}>Premium condo cleaning · Griffintown</p>
+          <p style={{ color:'var(--text-muted)', fontSize:13, marginTop:4 }}>Ménage résidentiel et restaurants · Montréal</p>
         </div>
 
         <button
@@ -149,7 +158,11 @@ export default function ClientPage() {
               <Card key={b.id} className={`stagger-${Math.min(i+1,5)} animate-fade-up`}>
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:12 }}>
                   <div style={{ flex:1, minWidth:0 }}>
-                    <p style={{ fontWeight:600, fontSize:15 }}>{b.address}</p>
+                    <p style={{ fontSize:11, fontWeight:700, color:'var(--brown)', textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:4 }}>
+                      {getServiceType(b).icon} {getServiceType(b).label}
+                    </p>
+                    {b.businessName && <p style={{ fontWeight:700, fontSize:15 }}>{b.businessName}</p>}
+                    <p style={{ fontWeight: b.businessName ? 400 : 600, fontSize: b.businessName ? 13 : 15, color: b.businessName ? 'var(--text-muted)' : 'var(--text)' }}>{b.address}</p>
                     <p style={{ fontSize:12, color:'var(--text-muted)', marginTop:3 }}>{b.size} · {b.date} à {b.time}</p>
                     {b.recurrence && b.recurrence !== 'once' && (
                       <div style={{ display:'flex', alignItems:'center', gap:6, marginTop:6 }}>
@@ -172,7 +185,7 @@ export default function ClientPage() {
                 </div>
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:12 }}>
                   <PriceTag amount={b.price} size="md" />
-                  {b.extras?.length>0 && <span style={{ fontSize:11, color:'var(--text-dim)' }}>{b.extras.join(' · ')}</span>}
+                  {b.extras?.length>0 && <span style={{ fontSize:11, color:'var(--text-dim)', textAlign:'right', marginLeft:12 }}>{getExtraLabels(b).join(' · ')}</span>}
                 </div>
                 {b.status !== 'Completed' && b.status !== 'cancelled' && <><Divider /><StatusTracker steps={STEPS} currentStatus={b.status} />
                   <button
@@ -281,7 +294,7 @@ export default function ClientPage() {
                             color: 'var(--brown)', fontWeight: 700, fontSize: 13, cursor: 'pointer',
                             transition: 'all 0.2s',
                           }}
-                          onMouseOver={e => e.currentTarget.style.background = 'var(--brown)' || (e.currentTarget.style.color = 'white')}
+                          onMouseOver={e => { e.currentTarget.style.background = 'var(--brown)'; e.currentTarget.style.color = 'white' }}
                           onMouseOut={e => { e.currentTarget.style.background = 'var(--brown-light)'; e.currentTarget.style.color = 'var(--brown)' }}>
                           ★ Laisser un avis
                         </button>
@@ -317,13 +330,35 @@ export default function ClientPage() {
 
             {step===1 && (
               <Card>
-                <SectionLabel>Adresse</SectionLabel>
-                <Input label="Adresse" placeholder="400 rue des Seigneurs" value={form.address} onChange={e=>setForm(f=>({...f,address:e.target.value}))}/>
+                <SectionLabel>Type de ménage</SectionLabel>
+                <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8, marginBottom:20 }}>
+                  {SERVICE_LIST.map(t => {
+                    const active = serviceType === t.key
+                    return (
+                      <button key={t.key} onClick={() => selectServiceType(t.key)} aria-pressed={active} style={{
+                        padding:'16px 14px', borderRadius:'var(--radius-sm)', textAlign:'left',
+                        border: `1.5px solid ${active ? 'var(--brown)' : 'var(--border)'}`,
+                        background: active ? 'var(--brown-light)' : 'var(--bg-input)',
+                        cursor:'pointer', transition:'all 0.2s',
+                      }}>
+                        <p style={{ fontSize:22, marginBottom:6 }}>{t.icon}</p>
+                        <p style={{ fontFamily:"'Cormorant Garamond',serif", fontWeight:600, fontSize:20, color: active ? 'var(--brown)' : 'var(--text)' }}>{t.label}</p>
+                        <p style={{ fontSize:11, color:'var(--text-muted)', marginTop:2, lineHeight:1.4 }}>{t.tagline}</p>
+                      </button>
+                    )
+                  })}
+                </div>
+                <Divider/>
+                <SectionLabel>{service.requiresBusinessName ? 'Établissement' : 'Adresse'}</SectionLabel>
+                {service.requiresBusinessName && (
+                  <Input label="Nom du restaurant" placeholder="Bistro Griffin" value={form.businessName} onChange={e=>setForm(f=>({...f,businessName:e.target.value}))}/>
+                )}
+                <Input label="Adresse" placeholder={service.addressPlaceholder} value={form.address} onChange={e=>setForm(f=>({...f,address:e.target.value}))}/>
                 <Input label="Code postal" placeholder="H3J 1X8" value={form.postalCode} onChange={e=>setForm(f=>({...f,postalCode:e.target.value}))}/>
                 <Divider/>
-                <SectionLabel>Taille du logement</SectionLabel>
-                <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:8, marginBottom:20 }}>
-                  {SIZES.map(s => (
+                <SectionLabel>{service.sizeLabel}</SectionLabel>
+                <div style={{ display:'grid', gridTemplateColumns:`repeat(${service.sizes.length},1fr)`, gap:8, marginBottom:20 }}>
+                  {service.sizes.map(s => (
                     <button key={s.label} onClick={()=>setSize(s)} style={{
                       padding:'14px 8px', borderRadius:'var(--radius-sm)', textAlign:'center',
                       border: `1.5px solid ${size.label===s.label ? 'var(--brown)' : 'var(--border)'}`,
@@ -331,6 +366,7 @@ export default function ClientPage() {
                       cursor:'pointer', transition:'all 0.2s',
                     }}>
                       <p style={{ fontFamily:"'Cormorant Garamond',serif", fontWeight:600, fontSize:18, color: size.label===s.label ? 'var(--brown)' : 'var(--text)' }}>{s.label}</p>
+                      {s.detail && <p style={{ fontSize:10, color:'var(--text-muted)', marginTop:2, lineHeight:1.3 }}>{s.detail}</p>}
                       <p style={{ fontSize:11, color:'var(--brown)', marginTop:2 }}>{s.price}$</p>
                     </button>
                   ))}
@@ -347,7 +383,7 @@ export default function ClientPage() {
                       display:'flex', justifyContent:'space-between', alignItems:'center',
                     }}>
                       <span style={{ fontSize:13, fontWeight:600, color: recurrence.key===r.key ? 'var(--brown)' : 'var(--text)' }}>
-                        {r.icon} {r.label}
+                        {r.label}
                       </span>
                       {r.discount > 0 && (
                         <span style={{
@@ -364,7 +400,7 @@ export default function ClientPage() {
                 <Divider/>
                 <SectionLabel>Options supplémentaires</SectionLabel>
                 <div style={{ display:'flex', flexWrap:'wrap', gap:8, marginBottom:20 }}>
-                  {EXTRAS.map(o => (
+                  {service.extras.map(o => (
                     <button key={o.key} onClick={()=>setExtras(e=>({...e,[o.key]:!e[o.key]}))} style={{
                       padding:'8px 16px', borderRadius:20, fontSize:13, cursor:'pointer', transition:'all 0.2s',
                       border: `1.5px solid ${extras[o.key] ? 'var(--brown)' : 'var(--border)'}`,
@@ -379,8 +415,13 @@ export default function ClientPage() {
                 <SectionLabel>Date et heure</SectionLabel>
                 <Input label="Date" type="date" value={form.date} onChange={e=>setForm(f=>({...f,date:e.target.value}))}/>
                 <Select label="Heure" value={form.time} onChange={e=>setForm(f=>({...f,time:e.target.value}))}>
-                  {['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'].map(t=><option key={t}>{t}</option>)}
+                  {service.timeSlots.map(t=><option key={t}>{t}</option>)}
                 </Select>
+                {serviceType === 'restaurant' && (
+                  <p style={{ fontSize:11, color:'var(--text-dim)', marginTop:-6, marginBottom:14 }}>
+                    Créneaux après la fermeture, tôt le matin ou entre deux services. Durée estimée : {size.hours} h.
+                  </p>
+                )}
                 <div style={{ background:'var(--bg-section)', border:`1px solid ${discount>0 ? 'rgba(107,158,120,0.35)' : 'var(--border)'}`, borderRadius:'var(--radius-sm)', padding:'16px 20px', margin:'8px 0 16px' }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
                     <div>
@@ -400,7 +441,7 @@ export default function ClientPage() {
                     </p>
                   )}
                 </div>
-                <Button size="lg" onClick={()=>{ if(!form.address||!form.date){notify('Remplis tous les champs');return} setStep(2) }}>Continue →</Button>
+                <Button size="lg" onClick={()=>{ const err = validateStep1(); if(err){notify(err);return} setStep(2) }}>Continuer →</Button>
               </Card>
             )}
 
@@ -408,17 +449,19 @@ export default function ClientPage() {
               <Card>
                 <h3 style={{ fontFamily:"'Cormorant Garamond',serif", fontStyle:'italic', fontSize:22, marginBottom:18 }}>Confirmer la réservation</h3>
                 {[
+                  ['Type', `${service.icon} ${service.label}`],
+                  ...(service.requiresBusinessName ? [['Établissement', form.businessName]] : []),
                   ['Adresse', form.address],
                   ['Code postal', form.postalCode||'—'],
-                  ['Logement', size.label],
-                  ['Options', EXTRAS.filter(e=>extras[e.key]).map(e=>`${e.icon} ${e.label}`).join(' · ')||'Aucune'],
+                  [serviceType === 'restaurant' ? 'Taille' : 'Logement', size.detail ? `${size.label} (${size.detail})` : size.label],
+                  ['Options', selectedExtras.map(e=>`${e.icon} ${e.label}`).join(' · ')||'Aucune'],
                   ['Fréquence', recurrence.label],
                   ['Date', form.date],
                   ['Heure', form.time],
                 ].map(([k,v])=>(
                   <div key={k} style={{ display:'flex', justifyContent:'space-between', fontSize:13, padding:'10px 0', borderBottom:'1px solid var(--border)' }}>
                     <span style={{ color:'var(--text-muted)' }}>{k}</span>
-                    <span style={{ fontWeight:600 }}>{v}</span>
+                    <span style={{ fontWeight:600, textAlign:'right', marginLeft:16 }}>{v}</span>
                   </div>
                 ))}
                 <div style={{ background:'var(--bg-section)', borderRadius:'var(--radius-sm)', padding:'14px 18px', margin:'16px 0' }}>
@@ -447,7 +490,7 @@ export default function ClientPage() {
                 <div style={{ width:72, height:72, borderRadius:'50%', background:'var(--brown-light)', border:'1.5px solid var(--brown)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:32, margin:'0 auto 20px' }}>✨</div>
                 <h3 style={{ fontFamily:"'Cormorant Garamond',serif", fontStyle:'italic', fontSize:28, marginBottom:10 }}>Réservation confirmée!</h3>
                 <p style={{ color:'var(--text-muted)', fontSize:13, marginBottom: recurrence.key !== 'once' ? 16 : 28, lineHeight:1.6 }}>
-                  Votre demande est transmise aux prestataires disponibles à Griffintown.
+                  Votre demande est transmise aux prestataires disponibles près de chez vous.
                 </p>
                 {recurrence.key !== 'once' && (
                   <div style={{ background:'var(--bg-section)', border:'1px solid var(--border)', borderRadius:'var(--radius-sm)', padding:'12px 16px', marginBottom:28, textAlign:'left' }}>
