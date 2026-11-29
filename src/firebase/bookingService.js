@@ -1,6 +1,6 @@
 import { db } from './config'
 import {
-  collection, addDoc, doc, updateDoc,
+  collection, addDoc, doc, updateDoc, runTransaction,
   onSnapshot, query, where, orderBy,
   serverTimestamp, getDocs, limit
 } from 'firebase/firestore'
@@ -98,24 +98,32 @@ export async function createNextRecurringBooking(completedBooking) {
   const d = new Date(completedBooking.date)
   d.setDate(d.getDate() + days)
   const nextDate = d.toISOString().split('T')[0]
-  const ref = await addDoc(collection(db, 'bookings'), {
-    clientId: completedBooking.clientId,
-    workerId: null,
-    status: 'Requested',
-    address: completedBooking.address,
-    postalCode: completedBooking.postalCode || '',
-    size: completedBooking.size,
-    extras: completedBooking.extras || [],
-    price: completedBooking.price,
-    date: nextDate,
-    time: completedBooking.time,
-    recurrence: completedBooking.recurrence,
-    recurrenceDiscount: completedBooking.recurrenceDiscount || 0,
-    recurrenceActive: true,
-    parentBookingId: completedBooking.id,
-    photosBefore: [],
-    photosAfter: [],
-    createdAt: serverTimestamp(),
+  // Deterministic id: one next occurrence per parent (enforced by firestore.rules)
+  const nextId = `${completedBooking.id}_next`
+  const nextRef = doc(db, 'bookings', nextId)
+  const created = await runTransaction(db, async tx => {
+    // Never overwrite an occurrence that already exists (it may be assigned)
+    if ((await tx.get(nextRef)).exists()) return false
+    tx.set(nextRef, {
+      clientId: completedBooking.clientId,
+      workerId: null,
+      status: 'Requested',
+      address: completedBooking.address,
+      postalCode: completedBooking.postalCode || '',
+      size: completedBooking.size,
+      extras: completedBooking.extras || [],
+      price: completedBooking.price,
+      date: nextDate,
+      time: completedBooking.time,
+      recurrence: completedBooking.recurrence,
+      recurrenceDiscount: completedBooking.recurrenceDiscount || 0,
+      recurrenceActive: true,
+      parentBookingId: completedBooking.id,
+      photosBefore: [],
+      photosAfter: [],
+      createdAt: serverTimestamp(),
+    })
+    return true
   })
-  return { id: ref.id, date: nextDate }
+  return created ? { id: nextId, date: nextDate } : null
 }

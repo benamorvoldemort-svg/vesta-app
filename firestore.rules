@@ -59,6 +59,46 @@ service cloud.firestore {
         && request.resource.data.clientId == request.auth.uid
         && userData().role == 'client';
 
+      // Assigned prestataire can create the next occurrence of a recurring
+      // booking they just completed. The child must use the deterministic id
+      // "<parentId>_next" (one child per parent), reference the parent, keep
+      // the same client and service details, and be unassigned/Requested.
+      allow create: if isAuth()
+        && userData().role == 'prestataire'
+        && isNextRecurringOccurrence(bookingId);
+
+      function isNextRecurringOccurrence(bookingId) {
+        let d = request.resource.data;
+        let parentPath = /databases/$(database)/documents/bookings/$(d.parentBookingId);
+        let p = get(parentPath).data;
+        return d.parentBookingId is string
+          && bookingId == d.parentBookingId + '_next'
+          && exists(parentPath)
+          && p.workerId == request.auth.uid
+          && p.status == 'Completed'
+          && p.recurrenceActive == true
+          && p.recurrence in ['weekly', 'biweekly', 'monthly']
+          && d.keys().hasOnly([
+               'clientId', 'workerId', 'status', 'address', 'postalCode', 'size',
+               'extras', 'price', 'date', 'time', 'recurrence', 'recurrenceDiscount',
+               'recurrenceActive', 'parentBookingId', 'photosBefore', 'photosAfter',
+               'createdAt'])
+          && d.clientId == p.clientId
+          && d.workerId == null
+          && d.status == 'Requested'
+          && d.address == p.address
+          && d.size == p.size
+          && d.price == p.price
+          && d.time == p.time
+          && d.recurrence == p.recurrence
+          && d.recurrenceActive == true
+          && d.date is string
+          && d.date > p.date
+          && d.photosBefore.size() == 0
+          && d.photosAfter.size() == 0
+          && d.createdAt == request.time;
+      }
+
       // Client can update their own booking (cancel, stop recurrence)
       allow update: if isAuth()
         && resource.data.clientId == request.auth.uid

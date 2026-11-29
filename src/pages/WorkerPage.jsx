@@ -208,7 +208,12 @@ export default function WorkerPage() {
   async function handleComplete() {
     setLoading(true)
     await completeBooking(activeJob.id)
-    const next = await createNextRecurringBooking(activeJob)
+    let next = null
+    try {
+      next = await createNextRecurringBooking(activeJob)
+    } catch (err) {
+      console.error('Failed to create next recurring booking', err)
+    }
     setActiveJob(null)
     if (next) {
       notify(`Mission terminée! Prochain ménage créé le ${next.date} 🔄`)
