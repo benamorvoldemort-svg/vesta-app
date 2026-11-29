@@ -1,144 +1,83 @@
 import { useState, useEffect, useRef } from 'react'
 import { listenMessages, sendMessage } from '../firebase/chatService'
-import { X, Send } from 'lucide-react'
+import { X, ArrowUp, MessageCircle } from 'lucide-react'
+
+const ROLE_LABEL = { prestataire: 'Prestataire', worker: 'Prestataire', client: 'Client', admin: 'Équipe Vesta' }
 
 export default function ChatDrawer({ bookingId, profile, onClose }) {
   const [messages, setMessages] = useState([])
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
   const bottomRef = useRef(null)
+  const otherRole = profile.role === 'client' ? 'le prestataire' : 'le client'
 
+  useEffect(() => { if (bookingId) return listenMessages(bookingId, setMessages) }, [bookingId])
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
   useEffect(() => {
-    if (!bookingId) return
-    return listenMessages(bookingId, setMessages)
-  }, [bookingId])
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
+    const onKey = e => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
 
   async function handleSend() {
     if (!text.trim() || sending) return
     setSending(true)
-    await sendMessage(bookingId, {
-      uid: profile.uid,
-      displayName: profile.displayName,
-      role: profile.role,
-      text: text.trim()
-    })
+    await sendMessage(bookingId, { uid: profile.uid, displayName: profile.displayName, role: profile.role, text: text.trim() })
     setText('')
     setSending(false)
   }
 
-  function handleKeyDown(e) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      handleSend()
-    }
-  }
-
   return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 1000,
-      display: 'flex', flexDirection: 'column',
-      background: 'var(--bg)',
-    }}>
-      {/* Header */}
-      <div style={{
-        background: 'var(--bg-card)', borderBottom: '1px solid var(--border)',
-        padding: '0 16px', height: 52, display: 'flex', alignItems: 'center',
-        justifyContent: 'space-between', flexShrink: 0,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 18 }}>💬</span>
+    <div role="dialog" aria-modal="true" aria-label="Messagerie" style={{ position:'fixed', inset:0, zIndex:1000, background:'rgba(30,24,19,0.4)', display:'flex', justifyContent:'flex-end' }} onClick={e => e.target === e.currentTarget && onClose()}>
+      <div style={{ width:'100%', maxWidth:460, height:'100%', background:'var(--bg)', display:'flex', flexDirection:'column', boxShadow:'var(--shadow-md)', animation:'fadeUp 0.25s var(--ease) both' }}>
+        <div style={{ background:'var(--bg-card)', borderBottom:'1px solid var(--border)', padding:'0 16px 0 20px', height:64, display:'flex', alignItems:'center', justifyContent:'space-between', flexShrink:0 }}>
           <div>
-            <p style={{ fontWeight: 600, fontSize: 14, color: 'var(--text)' }}>Chat</p>
-            <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>Messagerie en temps réel</p>
+            <p style={{ fontFamily:'var(--font-display)', fontSize:22, lineHeight:1.1 }}>Messagerie</p>
+            <p style={{ fontSize:12, color:'var(--text-muted)' }}>Avec {otherRole} de cette réservation</p>
           </div>
+          <button onClick={onClose} aria-label="Fermer la messagerie" className="v-btn v-btn--sm" style={{ width:44, padding:0, background:'transparent', color:'var(--text-muted)' }}>
+            <X size={20} strokeWidth={1.75}/>
+          </button>
         </div>
-        <button onClick={onClose} style={{ padding: 8, borderRadius: 8, border: 'none', background: 'var(--bg-section)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <X size={18} color="var(--text-muted)" />
-        </button>
-      </div>
 
-      {/* Messages */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '16px 12px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {messages.length === 0 && (
-          <div style={{ textAlign: 'center', padding: '48px 16px' }}>
-            <p style={{ fontSize: 32, marginBottom: 8 }}>💬</p>
-            <p style={{ fontFamily: "'Cormorant Garamond', serif", fontStyle: 'italic', fontSize: 18, color: 'var(--text-muted)' }}>
-              Démarrez la conversation
-            </p>
-          </div>
-        )}
-        {messages.map((msg) => {
-          const isMe = msg.uid === profile.uid
-          return (
-            <div key={msg.id} style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: isMe ? 'flex-end' : 'flex-start',
-            }}>
-              {!isMe && (
-                <p style={{ fontSize: 11, color: 'var(--text-dim)', marginBottom: 3, paddingLeft: 4 }}>
-                  {msg.displayName} · {msg.role === 'worker' ? '🧹 Travailleur' : '🏠 Client'}
-                </p>
-              )}
-              <div style={{
-                maxWidth: '80%',
-                background: isMe ? 'var(--brown)' : 'var(--bg-card)',
-                color: isMe ? 'white' : 'var(--text)',
-                border: isMe ? 'none' : '1px solid var(--border)',
-                borderRadius: isMe ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
-                padding: '10px 14px',
-                fontSize: 14,
-                lineHeight: 1.5,
-                boxShadow: '0 1px 4px rgba(61,44,30,0.08)',
-              }}>
-                {msg.text}
-              </div>
-              <p style={{ fontSize: 10, color: 'var(--text-dim)', marginTop: 3, paddingRight: isMe ? 4 : 0, paddingLeft: isMe ? 0 : 4 }}>
-                {msg.createdAt?.toDate?.()?.toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' }) || ''}
-              </p>
+        <div style={{ flex:1, overflowY:'auto', padding:'20px 16px', display:'flex', flexDirection:'column', gap:12 }}>
+          {messages.length === 0 && (
+            <div style={{ textAlign:'center', padding:'56px 16px', color:'var(--text-muted)' }}>
+              <span style={{ width:52, height:52, borderRadius:'50%', border:'1px solid var(--brown-line)', color:'var(--brown)', display:'inline-flex', alignItems:'center', justifyContent:'center' }}><MessageCircle size={20} strokeWidth={1.5}/></span>
+              <p style={{ fontSize:15, color:'var(--text)', fontWeight:500, marginTop:16 }}>Aucun message</p>
+              <p style={{ fontSize:13, marginTop:4 }}>Précisez un code d’accès, un stationnement ou une consigne.</p>
             </div>
-          )
-        })}
-        <div ref={bottomRef} />
-      </div>
+          )}
+          {messages.map(msg => {
+            const isMe = msg.uid === profile.uid
+            return (
+              <div key={msg.id} style={{ display:'flex', flexDirection:'column', alignItems: isMe ? 'flex-end' : 'flex-start' }}>
+                {!isMe && <p style={{ fontSize:12, color:'var(--text-muted)', marginBottom:4, paddingLeft:2 }}>{msg.displayName} · {ROLE_LABEL[msg.role] || 'Client'}</p>}
+                <div style={{
+                  maxWidth:'82%', padding:'10px 14px', fontSize:14, lineHeight:1.5, whiteSpace:'pre-wrap', overflowWrap:'anywhere',
+                  background: isMe ? 'var(--text)' : 'var(--bg-card)', color: isMe ? 'var(--bg)' : 'var(--text)',
+                  border: isMe ? 'none' : '1px solid var(--border)',
+                  borderRadius: isMe ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
+                }}>{msg.text}</div>
+                <p style={{ fontSize:11, color:'var(--text-dim)', marginTop:4, padding:'0 2px' }}>
+                  {msg.createdAt?.toDate?.()?.toLocaleTimeString('fr-CA', { hour:'2-digit', minute:'2-digit' }) || ''}
+                </p>
+              </div>
+            )
+          })}
+          <div ref={bottomRef}/>
+        </div>
 
-      {/* Input */}
-      <div style={{
-        background: 'var(--bg-card)', borderTop: '1px solid var(--border)',
-        padding: '12px 12px', display: 'flex', gap: 8, alignItems: 'flex-end',
-      }}>
-        <textarea
-          value={text}
-          onChange={e => setText(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Écrivez un message..."
-          rows={1}
-          style={{
-            flex: 1, padding: '10px 14px', borderRadius: 12,
-            border: '1px solid var(--border)', background: 'var(--bg-input)',
-            color: 'var(--text)', fontSize: 14, resize: 'none',
-            fontFamily: "'DM Sans', sans-serif", outline: 'none',
-            lineHeight: 1.5,
-          }}
-          onFocus={e => e.target.style.borderColor = 'var(--brown)'}
-          onBlur={e => e.target.style.borderColor = 'var(--border)'}
-        />
-        <button
-          onClick={handleSend}
-          disabled={!text.trim() || sending}
-          style={{
-            width: 42, height: 42, borderRadius: 12, border: 'none',
-            background: text.trim() ? 'var(--brown)' : 'var(--bg-section)',
-            cursor: text.trim() ? 'pointer' : 'default',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            transition: 'all 0.2s', flexShrink: 0,
-          }}>
-          <Send size={16} color={text.trim() ? 'white' : 'var(--text-dim)'} />
-        </button>
+        <div style={{ background:'var(--bg-card)', borderTop:'1px solid var(--border)', padding:12, display:'flex', gap:8, alignItems:'flex-end' }}>
+          <label htmlFor="chat-input" className="sr-only">Message</label>
+          <textarea id="chat-input" className="v-field" value={text} onChange={e => setText(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}
+            placeholder="Écrire un message" rows={1} style={{ flex:1, resize:'none', lineHeight:1.45 }}/>
+          <button onClick={handleSend} disabled={!text.trim() || sending} aria-label="Envoyer"
+            className="v-btn v-btn--primary" style={{ width:46, minHeight:46, padding:0, flexShrink:0 }}>
+            <ArrowUp size={18} strokeWidth={2}/>
+          </button>
+        </div>
       </div>
     </div>
   )

@@ -9,23 +9,21 @@ import { Card, Button, Badge, SectionLabel, StatusTracker, Toast, Header, PriceT
 import VestaMap from '../components/VestaMap'
 import ChatDrawer from '../components/ChatDrawer'
 import PhotoUploader from '../components/PhotoUploader'
-import { List, Map } from 'lucide-react'
+import { List, Map, BarChart3, Check, X, MessageCircle, MapPin, CalendarDays, Clock, Timer, Ruler, Star, Wallet, Briefcase, Award, ShieldCheck, Flame, Gem, Inbox, Play } from 'lucide-react'
+import { formatDate, formatTime, formatHours, formatMoney } from '../utils/format'
+import './worker.css'
 import { useToast } from '../hooks/useToast'
 import { SERVICE_LIST, getServiceType, getEstimatedHours, getExtraLabels } from '../config/services'
 
 const DAY_NAMES = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi']
 
-function StatCard({ icon, label, value, sub, accent }) {
+function StatCard({ icon, label, value, sub }) {
+  const Icon = icon
   return (
-    <div style={{
-      background: accent ? 'var(--brown-light)' : 'var(--bg-card)',
-      border: `1px solid ${accent ? 'rgba(184,147,90,0.35)' : 'var(--border)'}`,
-      borderRadius: 'var(--radius-sm)', padding: '14px 16px',
-    }}>
-      <p style={{ fontSize: 22, marginBottom: 4 }}>{icon}</p>
-      <p style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 26, fontWeight: 600, color: accent ? 'var(--brown)' : 'var(--text)', lineHeight: 1 }}>{value}</p>
-      <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4, fontWeight: 500 }}>{label}</p>
-      {sub && <p style={{ fontSize: 11, color: 'var(--brown)', marginTop: 2 }}>{sub}</p>}
+    <div className="v-stat">
+      <p className="v-stat__label"><Icon size={15} strokeWidth={1.75}/>{label}</p>
+      <p className="v-stat__value">{value}</p>
+      {sub && <p className="v-stat__sub">{sub}</p>}
     </div>
   )
 }
@@ -38,98 +36,74 @@ function StatsView({ completedBookings, reviews, profile }) {
   const weekJobs = completedBookings.filter(b => b.date && new Date(b.date) >= startOfWeek)
   const monthJobs = completedBookings.filter(b => b.date && new Date(b.date) >= startOfMonth)
 
-  const weekRevenue = Math.round(weekJobs.reduce((s, b) => s + (b.price || 0) * 0.8, 0))
-  const monthRevenue = Math.round(monthJobs.reduce((s, b) => s + (b.price || 0) * 0.8, 0))
-  const totalRevenue = Math.round(completedBookings.reduce((s, b) => s + (b.price || 0) * 0.8, 0))
-  const weekHours = weekJobs.reduce((s, b) => s + (b.estimatedHours || getEstimatedHours(b)), 0).toFixed(1)
+  const weekRevenue = weekJobs.reduce((s, b) => s + (b.price || 0) * 0.8, 0)
+  const monthRevenue = monthJobs.reduce((s, b) => s + (b.price || 0) * 0.8, 0)
+  const totalRevenue = completedBookings.reduce((s, b) => s + (b.price || 0) * 0.8, 0)
+  const weekHours = weekJobs.reduce((s, b) => s + (b.estimatedHours || getEstimatedHours(b)), 0)
 
-  // Best day of week this month
   const dayCounts = Array(7).fill(0)
-  monthJobs.forEach(b => { if (b.date) dayCounts[new Date(b.date).getDay()]++ })
-  const bestDayIdx = dayCounts.indexOf(Math.max(...dayCounts))
-  const bestDay = monthJobs.length > 0 ? DAY_NAMES[bestDayIdx] : '—'
+  monthJobs.forEach(b => { if (b.date) dayCounts[new Date(`${b.date}T12:00:00`).getDay()]++ })
+  const bestDay = monthJobs.length > 0 ? DAY_NAMES[dayCounts.indexOf(Math.max(...dayCounts))] : '—'
 
   const avgRating = reviews.length > 0 ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) : 0
-  const avgRatingStr = reviews.length > 0 ? avgRating.toFixed(1) : '—'
-
-  // Account age in days
   const createdAt = profile?.onboardingCompletedAt ? new Date(profile.onboardingCompletedAt) : null
   const accountDays = createdAt ? Math.floor((now - createdAt) / 86400000) : 0
 
   const badges = [
-    avgRating >= 4.8 && reviews.length >= 5 && { icon: '⭐', label: 'Top Prestataire', desc: 'Note ≥ 4.8' },
-    weekJobs.length >= 5                      && { icon: '🔥', label: 'En feu',          desc: '5+ jobs cette semaine' },
-    accountDays >= 30                         && { icon: '💎', label: 'Fidèle',           desc: 'Actif depuis 30+ jours' },
-    profile?.status === 'active'              && { icon: '🏆', label: 'Vérifié',          desc: 'Dossier approuvé' },
+    profile?.status === 'active'              && { icon: ShieldCheck, label: 'Vérifié', desc: 'Dossier approuvé' },
+    avgRating >= 4.8 && reviews.length >= 5   && { icon: Award, label: 'Très bien noté', desc: 'Note de 4,8 ou plus' },
+    weekJobs.length >= 5                      && { icon: Flame, label: 'Semaine chargée', desc: '5 missions ou plus' },
+    accountDays >= 30                         && { icon: Gem, label: 'Fidèle', desc: 'Actif depuis 30 jours' },
   ].filter(Boolean)
 
   return (
-    <div style={{ flex: 1, overflowY: 'auto', padding: '16px 12px' }}>
-
-      {/* Badges */}
-      {badges.length > 0 && (
-        <div style={{ marginBottom: 20 }}>
-          <p style={{ fontSize: 11, color: 'var(--brown)', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10 }}>Badges</p>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+    <div className="wp-scroll">
+      <div className="wp-inner">
+        {badges.length > 0 && (
+          <div className="wp-badges">
             {badges.map(b => (
-              <div key={b.label} style={{
-                display: 'flex', alignItems: 'center', gap: 6,
-                background: 'var(--brown-light)', border: '1px solid rgba(184,147,90,0.35)',
-                borderRadius: 20, padding: '6px 12px',
-              }}>
-                <span style={{ fontSize: 16 }}>{b.icon}</span>
-                <div>
-                  <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--brown)', lineHeight: 1.2 }}>{b.label}</p>
-                  <p style={{ fontSize: 10, color: 'var(--text-muted)' }}>{b.desc}</p>
-                </div>
+              <div key={b.label} className="wp-badge">
+                <b.icon size={16} strokeWidth={1.75}/>
+                <div><p>{b.label}</p><small>{b.desc}</small></div>
               </div>
             ))}
           </div>
+        )}
+
+        <h2 className="wp-h">Cette semaine</h2>
+        <div className="v-stats">
+          <StatCard icon={Briefcase} label="Missions" value={weekJobs.length}/>
+          <StatCard icon={Wallet} label="Revenus" value={formatMoney(weekRevenue)} sub="80 % du prix des missions"/>
+          <StatCard icon={Timer} label="Heures estimées" value={formatHours(weekHours.toFixed(1))}/>
         </div>
-      )}
 
-      {/* Cette semaine */}
-      <p style={{ fontSize: 11, color: 'var(--brown)', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10 }}>Cette semaine</p>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 20 }}>
-        <StatCard icon="✅" label="Jobs" value={weekJobs.length} accent />
-        <StatCard icon="💰" label="Revenus" value={`${weekRevenue}$`} sub="80% des missions" accent />
-        <StatCard icon="⏱️" label="Heures est." value={`${weekHours}h`} accent />
-      </div>
-
-      {/* Ce mois */}
-      <p style={{ fontSize: 11, color: 'var(--brown)', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10 }}>Ce mois</p>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 20 }}>
-        <StatCard icon="📅" label="Jobs" value={monthJobs.length} />
-        <StatCard icon="💵" label="Revenus" value={`${monthRevenue}$`} />
-        <StatCard icon="🗓️" label="Meilleur jour" value={bestDay} />
-      </div>
-
-      {/* Depuis le début */}
-      <p style={{ fontSize: 11, color: 'var(--brown)', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10 }}>Depuis le début</p>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
-        <StatCard icon="🏅" label="Total jobs" value={completedBookings.length} />
-        <StatCard icon="🏦" label="Total revenus" value={`${totalRevenue}$`} />
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 20 }}>
-        <StatCard icon="⭐" label="Note moyenne" value={avgRatingStr} sub={reviews.length > 0 ? `${reviews.length} avis` : ''} />
-        <StatCard icon="💬" label="Avis reçus" value={reviews.length} />
-      </div>
-
-      {completedBookings.length === 0 && (
-        <div style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--text-muted)', fontSize: 13 }}>
-          Complétez votre première mission pour voir vos statistiques.
+        <h2 className="wp-h">Ce mois-ci</h2>
+        <div className="v-stats">
+          <StatCard icon={Briefcase} label="Missions" value={monthJobs.length}/>
+          <StatCard icon={Wallet} label="Revenus" value={formatMoney(monthRevenue)}/>
+          <StatCard icon={CalendarDays} label="Meilleur jour" value={bestDay}/>
         </div>
-      )}
+
+        <h2 className="wp-h">Depuis le début</h2>
+        <div className="v-stats">
+          <StatCard icon={Briefcase} label="Missions" value={completedBookings.length}/>
+          <StatCard icon={Wallet} label="Revenus" value={formatMoney(totalRevenue)}/>
+          <StatCard icon={Star} label="Note moyenne" value={reviews.length ? avgRating.toFixed(1).replace('.', ',') : '—'} sub={reviews.length ? `${reviews.length} avis` : 'Aucun avis'}/>
+        </div>
+
+        {completedBookings.length === 0 && (
+          <p className="wp-empty-note">Terminez votre première mission pour voir vos statistiques.</p>
+        )}
+      </div>
     </div>
   )
 }
 
 const STEPS = [
-  { key:'Assigned',     label:'Mission acceptée',  desc:"En route vers l'adresse" },
-  { key:'started',      label:'Arrivé sur place',  desc:'Photos AVANT requises' },
-  { key:'InProgress',   label:'Ménage en cours',   desc:'Nettoyage en cours...' },
-  { key:'photos_after', label:'Photos APRÈS',      desc:'Documenter le résultat' },
-  { key:'Completed',    label:'Mission terminée',  desc:'Paiement en cours 💰' },
+  { key:'Assigned',     label:'Photos avant',      desc:'Ajoutez au moins une photo avant de commencer.' },
+  { key:'InProgress',   label:'Ménage en cours',   desc:'Ajoutez les photos après pour terminer.' },
+  { key:'photos_after', label:'Photos après',      desc:'Vous pouvez terminer la mission.' },
+  { key:'Completed',    label:'Mission terminée' },
 ]
 
 export default function WorkerPage() {
@@ -171,7 +145,7 @@ export default function WorkerPage() {
     if (!profile) return
     requestNotificationPermission(profile.uid)
     const unsub = onForegroundMessage((payload) => {
-      notify(`🔔 ${payload.notification?.title || 'Nouvelle mission!'}`)
+      notify(payload.notification?.title || 'Nouvelle mission disponible.')
     })
     return unsub
   }, [profile])
@@ -186,7 +160,7 @@ export default function WorkerPage() {
     await acceptBooking(jobId, profile.uid)
     setSelectedJob(null)
     setMobileView('list')
-    notify('Mission acceptée! 🎉')
+    notify('Mission acceptée.')
     setLoading(false)
   }
 
@@ -200,7 +174,7 @@ export default function WorkerPage() {
   async function handleStart() {
     setLoading(true)
     await startBooking(activeJob.id)
-    notify('Ménage démarré!')
+    notify('Ménage commencé.')
     setLoading(false)
   }
 
@@ -212,20 +186,20 @@ export default function WorkerPage() {
     const next = await createNextRecurringBooking(activeJob)
     setActiveJob(null)
     if (next) {
-      notify(`Mission terminée! Prochain ménage créé le ${next.date} 🔄`)
+      notify(`Mission terminée. Prochain ménage créé pour le ${formatDate(next.date)}.`)
     } else {
-      notify('Mission terminée! 💰')
+      notify('Mission terminée.')
     }
     setLoading(false)
   }
 
   if (profile?.status === 'pending_verification') return (
-    <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', alignItems:'center', justifyContent:'center', padding:24 }}>
-      <Card style={{ textAlign:'center', maxWidth:360, padding:'48px 24px' }}>
-        <p style={{ fontSize:40, marginBottom:16 }}>⏳</p>
-        <h2 style={{ fontFamily:"'Cormorant Garamond',serif", fontStyle:'italic', fontSize:24, marginBottom:8 }}>Compte en attente</h2>
-        <p style={{ color:'var(--text-muted)', fontSize:14, marginBottom:24 }}>Votre profil est en cours de vérification.</p>
-        <Button variant="ghost" onClick={logoutUser}>Se déconnecter</Button>
+    <div className="wp-center">
+      <Card style={{ textAlign:'center', maxWidth:400, padding:'48px 28px' }}>
+        <span className="wp-ring"><Clock size={22} strokeWidth={1.5}/></span>
+        <h1 style={{ fontSize:30, margin:'20px 0 10px' }}>Compte en <em style={{ color:'var(--brown)' }}>vérification</em></h1>
+        <p style={{ color:'var(--text-muted)', marginBottom:24 }}>Notre équipe vérifie votre dossier. Vous pourrez accepter des missions dès qu’il est approuvé.</p>
+        <Button variant="outline" onClick={logoutUser}>Se déconnecter</Button>
       </Card>
     </div>
   )
@@ -233,148 +207,128 @@ export default function WorkerPage() {
   const missionStatus = !activeJob ? null
     : activeJob.status === 'InProgress' && (activeJob.photosAfter?.length > 0) ? 'photos_after'
     : activeJob.status
+  const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0
+  const TABS = [
+    { key:'list', label:'Missions', icon: List, count: visibleJobs.length },
+    { key:'map', label:'Carte', icon: Map },
+    { key:'stats', label:'Statistiques', icon: BarChart3 },
+  ]
 
   return (
-    <div style={{ height:'100vh', background:'var(--bg)', display:'flex', flexDirection:'column' }}>
+    <div className="wp">
       <Header userName={profile?.displayName} onLogout={logoutUser} onProfile={() => navigate('/profile')} role="Prestataire" />
-      {reviews.length > 0 && (() => {
-        const avg = (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1)
-        return (
-          <div style={{ background: 'var(--brown-light)', borderBottom: '1px solid rgba(184,147,90,0.2)', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ color: 'var(--brown)', fontSize: 15 }}>{'★'.repeat(Math.round(avg))}{'☆'.repeat(5 - Math.round(avg))}</span>
-            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--brown)' }}>{avg}</span>
-            <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>({reviews.length} avis)</span>
-          </div>
-        )
-      })()}
 
-      {/* Mobile tab switcher — only shown when no active job */}
       {!activeJob && (
-        <div style={{ display:'flex', background:'var(--bg-card)', borderBottom:'1px solid var(--border)', padding:'6px 12px', gap:8 }}>
-          <button onClick={() => setMobileView('list')} style={{ flex:1, padding:'8px', borderRadius:8, border:'none', background: mobileView==='list' ? 'var(--brown)' : 'var(--bg-section)', color: mobileView==='list' ? 'white' : 'var(--text-muted)', fontSize:13, fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:6 }}>
-            <List size={14}/> Liste ({visibleJobs.length})
-          </button>
-          <button onClick={() => setMobileView('map')} style={{ flex:1, padding:'8px', borderRadius:8, border:'none', background: mobileView==='map' ? 'var(--brown)' : 'var(--bg-section)', color: mobileView==='map' ? 'white' : 'var(--text-muted)', fontSize:13, fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:6 }}>
-            <Map size={14}/> Carte
-          </button>
-          <button onClick={() => setMobileView('stats')} style={{ flex:1, padding:'8px', borderRadius:8, border:'none', background: mobileView==='stats' ? 'var(--brown)' : 'var(--bg-section)', color: mobileView==='stats' ? 'white' : 'var(--text-muted)', fontSize:13, fontWeight:600, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:6 }}>
-            📊 Stats
-          </button>
+        <div className="wp-bar">
+          <div className="wp-bar__row">
+            <div className="v-tabs" role="tablist" aria-label="Vues">
+              {TABS.map(t => (
+                <button key={t.key} role="tab" aria-selected={mobileView===t.key} onClick={() => setMobileView(t.key)}>
+                  <t.icon size={15} strokeWidth={1.75}/>{t.label}{t.count !== undefined && <span>{t.count}</span>}
+                </button>
+              ))}
+            </div>
+            {reviews.length > 0 && (
+              <p className="wp-rating"><Star size={14} strokeWidth={1.75} fill="var(--brown)" color="var(--brown)"/><b>{avg.toFixed(1).replace('.', ',')}</b> · {reviews.length} avis</p>
+            )}
+          </div>
         </div>
       )}
 
-      {/* Active job panel */}
       {activeJob && (
-        <div style={{ flex:1, overflowY:'auto', padding:16 }}>
-          <div style={{ background:'var(--brown-light)', border:'1px solid rgba(184,147,90,0.3)', borderRadius:'var(--radius)', padding:16, marginBottom:16 }}>
-            <div style={{ display:'flex', justifyContent:'space-between', marginBottom:4 }}>
-              <span style={{ fontSize:11, color:'var(--brown)', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', display:'flex', alignItems:'center', gap:6 }}>
-                <span style={{ width:7, height:7, borderRadius:'50%', background:'var(--green)', display:'inline-block' }}/>
-                Mission active
-              </span>
-              <PriceTag amount={activeJob.price} size="md"/>
-            </div>
-            <p style={{ fontSize:11, fontWeight:700, color:'var(--brown)', marginTop:6 }}>{getServiceType(activeJob).label}</p>
-            {activeJob.businessName && <p style={{ fontWeight:700, fontSize:16, color:'var(--text)', marginTop:2 }}>{activeJob.businessName}</p>}
-            <p style={{ fontWeight: activeJob.businessName ? 400 : 600, fontSize:15, color:'var(--text)' }}>{activeJob.address}</p>
-            <p style={{ fontSize:12, color:'var(--text-muted)', marginTop:2 }}>{activeJob.size} · {activeJob.date} à {activeJob.time} · ~{activeJob.estimatedHours || getEstimatedHours(activeJob)} h</p>
-            {activeJob.extras?.length > 0 && <p style={{ fontSize:12, color:'var(--text-muted)', marginTop:4 }}>Options : {getExtraLabels(activeJob).join(' · ')}</p>}
-          </div>
-
-          <button
-            onClick={() => setShowChat(true)}
-            style={{
-              width: '100%', padding: '12px', borderRadius: 10,
-              border: '1px solid var(--border)', background: 'var(--bg-input)',
-              color: 'var(--text)', fontSize: 14, cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-              marginBottom: 16, fontWeight: 500,
-            }}>
-            💬 Chat avec le client
-          </button>
-
-          <SectionLabel>Étapes</SectionLabel>
-          <StatusTracker steps={STEPS} currentStatus={missionStatus}/>
-
-          <div style={{ marginTop:16, display:'flex', flexDirection:'column', gap:10 }}>
-            {activeJob.status==='Assigned' && <>
-              <PhotoUploader
-                label="Photos AVANT"
-                photos={activeJob.photosBefore || []}
-                onPhotosChange={async (urls) => {
-                  await updateBookingPhotos(activeJob.id, 'photosBefore', urls)
-                }}
-              />
-              {(activeJob.photosBefore?.length > 0) && (
-                <Button onClick={handleStart} loading={loading}>🧹 Commencer le ménage</Button>
-              )}
-            </>}
-            {activeJob.status==='InProgress' && <>
-              <PhotoUploader
-                label="Photos APRÈS"
-                photos={activeJob.photosAfter || []}
-                onPhotosChange={async (urls) => {
-                  await updateBookingPhotos(activeJob.id, 'photosAfter', urls)
-                }}
-              />
-              {(activeJob.photosAfter?.length > 0) && (
-                <Button onClick={handleComplete} loading={loading}>✅ Terminer la mission</Button>
-              )}
-            </>}
-          </div>
-        </div>
-      )}
-
-      {/* List view */}
-      {!activeJob && mobileView==='list' && (
-        <div style={{ flex:1, overflowY:'auto', padding:12 }}>
-          <div style={{ display:'flex', gap:6, marginBottom:12, flexWrap:'wrap' }}>
-            {[{ key:'all', label:'Tous' }, ...SERVICE_LIST.map(t => ({ key:t.key, label:t.label }))].map(f => (
-              <button key={f.key} onClick={() => setTypeFilter(f.key)} aria-pressed={typeFilter===f.key} style={{
-                padding:'6px 12px', borderRadius:20, fontSize:12, fontWeight:600, cursor:'pointer',
-                border:`1.5px solid ${typeFilter===f.key ? 'var(--brown)' : 'var(--border)'}`,
-                background: typeFilter===f.key ? 'var(--brown-light)' : 'var(--bg-card)',
-                color: typeFilter===f.key ? 'var(--brown)' : 'var(--text-muted)',
-              }}>{f.label}</button>
-            ))}
-          </div>
-          {visibleJobs.length===0 ? (
-            <div style={{ textAlign:'center', padding:'64px 16px' }}>
-              <p style={{ fontSize:40, marginBottom:12 }}>🔍</p>
-              <p style={{ fontFamily:"'Cormorant Garamond',serif", fontStyle:'italic', fontSize:22, marginBottom:6 }}>Aucune mission</p>
-              <p style={{ color:'var(--text-muted)', fontSize:13 }}>Nouvelles demandes en temps réel</p>
-            </div>
-          ) : visibleJobs.map((job) => (
-            <Card key={job.id} onClick={()=>setSelectedJob(selectedJob?.id===job.id?null:job)} style={{ marginBottom:10 }}>
-              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:8 }}>
-                <div style={{ minWidth:0 }}>
-                  <p style={{ fontSize:11, fontWeight:700, color:'var(--brown)', marginBottom:2 }}>{getServiceType(job).label}</p>
-                  {job.businessName && <p style={{ fontWeight:700, fontSize:14 }}>{job.businessName}</p>}
-                  <p style={{ fontWeight: job.businessName ? 400 : 600, fontSize: job.businessName ? 13 : 14, color: job.businessName ? 'var(--text-muted)' : 'var(--text)' }}>{job.address}</p>
+        <div className="wp-scroll">
+          <div className="wp-inner">
+            <p className="eyebrow">Mission en cours</p>
+            <Card style={{ padding:0, marginTop:14 }}>
+              <div className="wp-job__head">
+                <span className="wp-job__icon">{(() => { const I = getServiceType(activeJob).icon; return <I size={18} strokeWidth={1.5}/> })()}</span>
+                <div style={{ flex:1, minWidth:0 }}>
+                  <p className="wp-job__kind">{getServiceType(activeJob).label} · {activeJob.size}</p>
+                  <h1 className="wp-job__title">{activeJob.businessName || activeJob.address}</h1>
+                  <p className="wp-job__meta">
+                    {activeJob.businessName && <span><MapPin size={13} strokeWidth={1.75}/>{activeJob.address}</span>}
+                    <span><CalendarDays size={13} strokeWidth={1.75}/>{formatDate(activeJob.date)}</span>
+                    <span><Clock size={13} strokeWidth={1.75}/>{formatTime(activeJob.time)}</span>
+                    <span><Timer size={13} strokeWidth={1.75}/>environ {formatHours(activeJob.estimatedHours || getEstimatedHours(activeJob))}</span>
+                  </p>
                 </div>
-                <Badge variant="gold">Nouveau</Badge>
+                <PriceTag amount={activeJob.price} size="md"/>
               </div>
-              <div style={{ display:'flex', gap:12, fontSize:12, color:'var(--text-muted)', marginBottom:10, flexWrap:'wrap' }}>
-                <span>📐 {job.size}</span><span>📅 {job.date}</span><span>⏰ {job.time}</span><span>⏱ ~{job.estimatedHours || getEstimatedHours(job)} h</span>
+              {activeJob.extras?.length > 0 && <div className="wp-job__extras">Options : {getExtraLabels(activeJob).join(' · ')}</div>}
+              <div className="wp-job__body">
+                <StatusTracker steps={STEPS} currentStatus={missionStatus}/>
               </div>
-              <PriceTag amount={job.price} size="md"/>
-              {selectedJob?.id===job.id && (
-                <div style={{ marginTop:12, display:'flex', flexDirection:'column', gap:8 }}>
-                  <Button onClick={()=>handleAccept(job.id)} loading={loading}>✅ Accepter la mission</Button>
-                  <Button variant="danger" onClick={()=>handleRefuse(job.id)} loading={loading}>✗ Refuser</Button>
-                </div>
-              )}
+              <div className="wp-job__body">
+                {activeJob.status==='Assigned' && <>
+                  <PhotoUploader label="Photos avant" photos={activeJob.photosBefore || []} onPhotosChange={async (urls) => { await updateBookingPhotos(activeJob.id, 'photosBefore', urls) }}/>
+                  {activeJob.photosBefore?.length > 0 && <div style={{ marginTop:14 }}><Button onClick={handleStart} loading={loading} icon={Play}>Commencer le ménage</Button></div>}
+                </>}
+                {activeJob.status==='InProgress' && <>
+                  <PhotoUploader label="Photos après" photos={activeJob.photosAfter || []} onPhotosChange={async (urls) => { await updateBookingPhotos(activeJob.id, 'photosAfter', urls) }}/>
+                  {activeJob.photosAfter?.length > 0 && <div style={{ marginTop:14 }}><Button variant="green" onClick={handleComplete} loading={loading} icon={Check}>Terminer la mission</Button></div>}
+                </>}
+              </div>
+              <div className="wp-job__actions">
+                <Button variant="outline" size="sm" block={false} icon={MessageCircle} onClick={() => setShowChat(true)}>Écrire au client</Button>
+              </div>
             </Card>
-          ))}
+          </div>
         </div>
       )}
 
-      {/* Stats view */}
+      {!activeJob && mobileView==='list' && (
+        <div className="wp-scroll">
+          <div className="wp-inner">
+            <div className="wp-filters" role="group" aria-label="Filtrer par type">
+              {[{ key:'all', label:'Tous' }, ...SERVICE_LIST.map(t => ({ key:t.key, label:t.label, icon:t.icon }))].map(f => (
+                <button key={f.key} className="v-chip" onClick={() => setTypeFilter(f.key)} aria-pressed={typeFilter===f.key}>
+                  {f.icon && <f.icon size={14} strokeWidth={1.75}/>}{f.label}
+                </button>
+              ))}
+            </div>
+            {visibleJobs.length===0 ? (
+              <Card className="wp-empty">
+                <span className="wp-ring"><Inbox size={22} strokeWidth={1.5}/></span>
+                <h2>Aucune mission disponible</h2>
+                <p>Les nouvelles demandes apparaissent ici en temps réel.</p>
+              </Card>
+            ) : visibleJobs.map((job) => {
+              const T = getServiceType(job)
+              const open = selectedJob?.id === job.id
+              return (
+                <Card key={job.id} style={{ padding:0, marginBottom:10 }}>
+                  <button className="wp-offer" onClick={()=>setSelectedJob(open ? null : job)} aria-expanded={open}>
+                    <span className="wp-job__icon"><T.icon size={18} strokeWidth={1.5}/></span>
+                    <span style={{ flex:1, minWidth:0 }}>
+                      <span className="wp-job__kind">{T.label} · {job.size}</span>
+                      <span className="wp-offer__title">{job.businessName || job.address}</span>
+                      <span className="wp-job__meta">
+                        {job.businessName && <span><MapPin size={13} strokeWidth={1.75}/>{job.address}</span>}
+                        <span><CalendarDays size={13} strokeWidth={1.75}/>{formatDate(job.date)}</span>
+                        <span><Clock size={13} strokeWidth={1.75}/>{formatTime(job.time)}</span>
+                        <span><Timer size={13} strokeWidth={1.75}/>{formatHours(job.estimatedHours || getEstimatedHours(job))}</span>
+                      </span>
+                    </span>
+                    <span className="wp-offer__price"><PriceTag amount={job.price} size="md"/><small>vous recevez {formatMoney(job.price * 0.8)}</small></span>
+                  </button>
+                  {open && (
+                    <div className="wp-job__actions">
+                      {job.extras?.length > 0 && <p className="wp-offer__extras">Options : {getExtraLabels(job).join(' · ')}</p>}
+                      <Button size="sm" block={false} icon={Check} onClick={()=>handleAccept(job.id)} loading={loading}>Accepter</Button>
+                      <Button variant="ghost" size="sm" block={false} icon={X} onClick={()=>handleRefuse(job.id)} loading={loading}>Refuser</Button>
+                    </div>
+                  )}
+                </Card>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
       {!activeJob && mobileView==='stats' && (
         <StatsView completedBookings={completedBookings} reviews={reviews} profile={profile} />
       )}
 
-      {/* Map view */}
       {!activeJob && mobileView==='map' && (
         <div style={{ flex:1, position:'relative' }}>
           <VestaMap
@@ -388,11 +342,7 @@ export default function WorkerPage() {
       )}
 
       {showChat && activeJob && (
-        <ChatDrawer
-          bookingId={activeJob.id}
-          profile={profile}
-          onClose={() => setShowChat(false)}
-        />
+        <ChatDrawer bookingId={activeJob.id} profile={profile} onClose={() => setShowChat(false)}/>
       )}
 
       <Toast message={toast.msg} show={toast.show}/>

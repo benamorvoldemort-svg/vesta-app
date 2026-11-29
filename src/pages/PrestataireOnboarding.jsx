@@ -4,7 +4,9 @@ import { useAuth } from '../context/AuthContext'
 import { doc, updateDoc } from 'firebase/firestore'
 import { db } from '../firebase/config'
 import { uploadPhoto } from '../firebase/photoService'
-import { Card, Button, Input, SectionLabel, Divider } from '../components/ui'
+import { Card, Button, Input, SectionLabel, Divider, Logo } from '../components/ui'
+import { ArrowLeft, ArrowRight, Check, Paperclip, UserRound } from 'lucide-react'
+import './client.css'
 
 const TYPES_NETTOYAGE = [
   'Résidentiel', 'Restaurant', 'Commercial', 'Post-déménagement', 'Post-construction', 'Bureaux', 'Airbnb / locations courte durée',
@@ -90,48 +92,25 @@ export default function PrestataireOnboarding() {
   ]
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)', padding: '32px 16px' }}>
-      <div style={{ maxWidth: 560, margin: '0 auto' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
+      <main className="app-wrap" style={{ maxWidth: 600 }}>
 
-        {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: 36 }}>
-          <p style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 28, fontWeight: 600, fontStyle: 'italic', color: 'var(--brown)', marginBottom: 6 }}>
-            Vesta Home
-          </p>
-          <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 24, fontWeight: 600, marginBottom: 8 }}>
-            Rejoindre l'équipe Vesta
-          </h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>
-            Complétez votre dossier pour commencer à recevoir des missions
-          </p>
+        <div style={{ marginBottom: 28 }}><Logo size={22}/></div>
+        <div className="page-head" style={{ marginBottom: 20 }}>
+          <div>
+            <p className="eyebrow">Inscription prestataire</p>
+            <h1 className="page-title">Rejoindre <em>Vesta</em></h1>
+            <p className="page-sub">Complétez votre dossier pour recevoir des missions.</p>
+          </div>
         </div>
 
-        {/* Stepper */}
-        <div style={{ display: 'flex', alignItems: 'center', marginBottom: 32, gap: 0 }}>
-          {steps.map((s, i) => (
-            <div key={s.n} style={{ display: 'flex', alignItems: 'center', flex: i < steps.length - 1 ? 1 : 'none' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                <div style={{
-                  width: 32, height: 32, borderRadius: '50%',
-                  background: step > s.n ? 'var(--brown)' : step === s.n ? 'var(--brown-light)' : 'var(--bg-section)',
-                  border: `2px solid ${step >= s.n ? 'var(--brown)' : 'var(--border)'}`,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 13, fontWeight: 700,
-                  color: step > s.n ? 'white' : step === s.n ? 'var(--brown)' : 'var(--text-muted)',
-                  transition: 'all 0.3s',
-                }}>
-                  {step > s.n ? '✓' : s.n}
-                </div>
-                <span style={{ fontSize: 11, color: step >= s.n ? 'var(--brown)' : 'var(--text-muted)', fontWeight: step === s.n ? 700 : 400, whiteSpace: 'nowrap' }}>
-                  {s.label}
-                </span>
-              </div>
-              {i < steps.length - 1 && (
-                <div style={{ flex: 1, height: 2, background: step > s.n ? 'var(--brown)' : 'var(--border)', margin: '0 8px', marginBottom: 20, transition: 'background 0.3s' }} />
-              )}
-            </div>
+        <ol className="cp-steps" aria-label="Étapes">
+          {steps.map(st => (
+            <li key={st.n} data-state={step > st.n ? 'done' : step === st.n ? 'current' : 'todo'} aria-current={step === st.n ? 'step' : undefined}>
+              <span className="cp-steps__dot">{step > st.n ? <Check size={12} strokeWidth={2.5}/> : st.n}</span>{st.label}
+            </li>
           ))}
-        </div>
+        </ol>
 
         {/* ── ÉTAPE 1 ── */}
         {step === 1 && (
@@ -141,9 +120,7 @@ export default function PrestataireOnboarding() {
             <Input label="Numéro de téléphone" type="tel" placeholder="514-000-0000" value={telephone} onChange={e => setTelephone(e.target.value)} />
             <Input label="Date de naissance" type="date" value={dateNaissance} onChange={e => setDateNaissance(e.target.value)} />
             <Input label="Adresse complète" placeholder="400 rue des Seigneurs, Montréal, H3J 1X8" value={adresse} onChange={e => setAdresse(e.target.value)} />
-            <Button onClick={() => setStep(2)} disabled={!validateStep1()}>
-              Continuer →
-            </Button>
+            <Button onClick={() => setStep(2)} disabled={!validateStep1()}>Continuer <ArrowRight size={16} strokeWidth={1.75}/></Button>
           </Card>
         )}
 
@@ -153,59 +130,44 @@ export default function PrestataireOnboarding() {
             <SectionLabel>Expérience professionnelle</SectionLabel>
 
             <div style={{ marginBottom: 14 }}>
-              <label style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginBottom: 6, fontWeight: 500 }}>Années d'expérience</label>
-              <select value={experience} onChange={e => setExperience(e.target.value)}
-                style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '12px 14px', color: 'var(--text)', fontFamily: "'DM Sans',sans-serif", fontSize: 14, outline: 'none' }}>
+              <label className="ob-label">Années d'expérience</label>
+              <select className="v-field" value={experience} onChange={e => setExperience(e.target.value)}>
                 <option value="">Sélectionner</option>
                 {['Moins de 1 an', '1-2 ans', '2-5 ans', '5-10 ans', 'Plus de 10 ans'].map(v => <option key={v} value={v}>{v}</option>)}
               </select>
             </div>
 
             <div style={{ marginBottom: 14 }}>
-              <label style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginBottom: 8, fontWeight: 500 }}>Types de nettoyage maîtrisés</label>
+              <label className="ob-label">Types de nettoyage maîtrisés</label>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {TYPES_NETTOYAGE.map(t => (
-                  <button key={t} onClick={() => toggleArray(typesNettoyage, setTypesNettoyage, t)} style={{
-                    padding: '7px 14px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s',
-                    border: `1.5px solid ${typesNettoyage.includes(t) ? 'var(--brown)' : 'var(--border)'}`,
-                    background: typesNettoyage.includes(t) ? 'var(--brown-light)' : 'var(--bg-input)',
-                    color: typesNettoyage.includes(t) ? 'var(--brown)' : 'var(--text-muted)',
-                  }}>{t}</button>
+                  <button key={t} className="v-chip" aria-pressed={typesNettoyage.includes(t)} onClick={() => toggleArray(typesNettoyage, setTypesNettoyage, t)}>{t}</button>
                 ))}
               </div>
             </div>
 
             <div style={{ marginBottom: 14 }}>
-              <label style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginBottom: 8, fontWeight: 500 }}>Équipements possédés</label>
+              <label className="ob-label">Équipements possédés</label>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {EQUIPEMENTS.map(e => (
-                  <button key={e} onClick={() => toggleArray(equipements, setEquipements, e)} style={{
-                    padding: '7px 14px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s',
-                    border: `1.5px solid ${equipements.includes(e) ? 'var(--brown)' : 'var(--border)'}`,
-                    background: equipements.includes(e) ? 'var(--brown-light)' : 'var(--bg-input)',
-                    color: equipements.includes(e) ? 'var(--brown)' : 'var(--text-muted)',
-                  }}>{e}</button>
+                  <button key={e} className="v-chip" aria-pressed={equipements.includes(e)} onClick={() => toggleArray(equipements, setEquipements, e)}>{e}</button>
                 ))}
               </div>
             </div>
 
             <div style={{ marginBottom: 14 }}>
-              <label style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginBottom: 6, fontWeight: 500 }}>Références (optionnel)</label>
-              <textarea value={references} onChange={e => setReferences(e.target.value)} rows={3} placeholder="Nom et coordonnées d'anciens employeurs ou clients..."
-                style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '12px 14px', color: 'var(--text)', fontFamily: "'DM Sans',sans-serif", fontSize: 14, outline: 'none', resize: 'none', boxSizing: 'border-box' }}
-                onFocus={e => e.target.style.borderColor = 'var(--brown)'} onBlur={e => e.target.style.borderColor = 'var(--border)'} />
+              <label className="ob-label">Références <span style={{ color:'var(--text-muted)', fontWeight:400 }}>(facultatif)</span></label>
+              <textarea value={references} onChange={e => setReferences(e.target.value)} rows={3} placeholder="Nom et coordonnées d'anciens employeurs ou clients..." className="v-field" style={{ resize: 'none' }} />
             </div>
 
             <div style={{ marginBottom: 20 }}>
-              <label style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginBottom: 6, fontWeight: 500 }}>Pourquoi voulez-vous rejoindre Vesta ? *</label>
-              <textarea value={motivation} onChange={e => setMotivation(e.target.value)} rows={4} placeholder="Parlez-nous de votre motivation et de ce qui vous distingue..."
-                style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '12px 14px', color: 'var(--text)', fontFamily: "'DM Sans',sans-serif", fontSize: 14, outline: 'none', resize: 'none', boxSizing: 'border-box' }}
-                onFocus={e => e.target.style.borderColor = 'var(--brown)'} onBlur={e => e.target.style.borderColor = 'var(--border)'} />
+              <label className="ob-label">Pourquoi rejoindre Vesta ?</label>
+              <textarea value={motivation} onChange={e => setMotivation(e.target.value)} rows={4} placeholder="Parlez-nous de votre motivation et de ce qui vous distingue..." className="v-field" style={{ resize: 'none' }} />
             </div>
 
             <div style={{ display: 'flex', gap: 10 }}>
-              <Button variant="ghost" onClick={() => setStep(1)}>← Retour</Button>
-              <Button onClick={() => setStep(3)} disabled={!validateStep2()}>Continuer →</Button>
+              <Button variant="outline" icon={ArrowLeft} onClick={() => setStep(1)}>Retour</Button>
+              <Button onClick={() => setStep(3)} disabled={!validateStep2()}>Continuer <ArrowRight size={16} strokeWidth={1.75}/></Button>
             </div>
           </Card>
         )}
@@ -217,17 +179,17 @@ export default function PrestataireOnboarding() {
 
             {/* Photo de profil */}
             <div style={{ marginBottom: 20 }}>
-              <label style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginBottom: 8, fontWeight: 500 }}>Photo de profil *</label>
+              <label className="ob-label">Photo de profil *</label>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                <div style={{ width: 72, height: 72, borderRadius: '50%', overflow: 'hidden', border: '2px solid var(--border)', background: 'var(--bg-section)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, flexShrink: 0 }}>
-                  {photoURL ? <img src={photoURL} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '🧹'}
+                <div style={{ width: 72, height: 72, borderRadius: '50%', overflow: 'hidden', border: '1px solid var(--brown-line)', background: 'var(--bg-section)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  {photoURL ? <img src={photoURL} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <UserRound size={28} strokeWidth={1.25} color="var(--brown)"/>}
                 </div>
                 <div>
                   <button onClick={() => photoRef.current.click()} disabled={uploadingPhoto}
-                    style={{ padding: '9px 18px', borderRadius: 'var(--radius-sm)', border: '1.5px solid var(--brown)', background: 'var(--brown-light)', color: 'var(--brown)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
-                    {uploadingPhoto ? 'Envoi...' : photoURL ? 'Changer' : 'Choisir une photo'}
+                    className="v-btn v-btn--outline v-btn--sm">
+                    {uploadingPhoto ? 'Envoi…' : photoURL ? 'Changer la photo' : 'Choisir une photo'}
                   </button>
-                  {photoURL && <p style={{ fontSize: 11, color: 'var(--green)', marginTop: 4 }}>✓ Photo téléchargée</p>}
+                  {photoURL && <p style={{ fontSize: 13, color: 'var(--green)', marginTop: 6 }}>Photo ajoutée</p>}
                 </div>
               </div>
               <input ref={photoRef} type="file" accept="image/*" style={{ display: 'none' }}
@@ -238,11 +200,11 @@ export default function PrestataireOnboarding() {
 
             {/* Pièce d'identité */}
             <div style={{ marginBottom: 20, marginTop: 16 }}>
-              <label style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginBottom: 8, fontWeight: 500 }}>Pièce d'identité *</label>
-              <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10 }}>Passeport, permis de conduire ou carte d'identité (photo ou scan)</p>
+              <label className="ob-label">Pièce d'identité *</label>
+              <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 10 }}>Passeport, permis de conduire ou carte d’identité, en photo ou en PDF.</p>
               <button onClick={() => idRef.current.click()} disabled={uploadingId}
-                style={{ width: '100%', padding: '14px', borderRadius: 'var(--radius-sm)', border: `1.5px dashed ${idPhotoURL ? 'var(--green)' : 'var(--border)'}`, background: idPhotoURL ? 'var(--green-light)' : 'var(--bg-input)', color: idPhotoURL ? 'var(--green)' : 'var(--text-muted)', fontSize: 13, fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}>
-                {uploadingId ? '⏳ Envoi en cours...' : idPhotoURL ? '✓ Document téléchargé' : '📎 Télécharger la pièce d\'identité'}
+                className="v-btn v-btn--block" style={{ minHeight: 52, border: `1px dashed ${idPhotoURL ? 'var(--green)' : 'var(--border-dark)'}`, background: idPhotoURL ? 'var(--green-light)' : 'var(--bg-input)', color: idPhotoURL ? 'var(--green)' : 'var(--text)' }}>
+                {uploadingId ? 'Envoi en cours…' : idPhotoURL ? <><Check size={16} strokeWidth={2}/>Document ajouté</> : <><Paperclip size={16} strokeWidth={1.75}/>Ajouter la pièce d’identité</>}
               </button>
               <input ref={idRef} type="file" accept="image/*,.pdf" style={{ display: 'none' }}
                 onChange={e => handleUploadPhoto(e, setIdPhotoURL, setUploadingId)} />
@@ -252,25 +214,25 @@ export default function PrestataireOnboarding() {
 
             {/* Conditions */}
             <div style={{ marginBottom: 24, marginTop: 16 }}>
-              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 12, cursor: 'pointer' }}>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 12, cursor: 'pointer' }} className="ob-check">
                 <input type="checkbox" checked={conditions} onChange={e => setConditions(e.target.checked)}
                   style={{ width: 18, height: 18, marginTop: 2, accentColor: 'var(--brown)', flexShrink: 0 }} />
                 <span style={{ fontSize: 13, color: 'var(--text)', lineHeight: 1.6 }}>
-                  J'accepte les <span style={{ color: 'var(--brown)', fontWeight: 600 }}>conditions d'utilisation</span> de la plateforme Vesta Home, notamment les politiques de qualité de service, de ponctualité et de respect des clients.
+                  J’accepte les <a href="/cgu" target="_blank" rel="noreferrer" style={{ color: 'var(--brown-dark)', fontWeight: 500 }}>conditions d’utilisation</a> de Vesta, notamment les politiques de qualité de service, de ponctualité et de respect des clients.
                 </span>
               </label>
             </div>
 
             <div style={{ display: 'flex', gap: 10 }}>
-              <Button variant="ghost" onClick={() => setStep(2)}>← Retour</Button>
+              <Button variant="outline" icon={ArrowLeft} onClick={() => setStep(2)}>Retour</Button>
               <Button onClick={handleSubmit} loading={saving} disabled={!validateStep3()}>
-                Soumettre mon dossier →
+                Envoyer mon dossier
               </Button>
             </div>
           </Card>
         )}
 
-      </div>
+      </main>
     </div>
   )
 }

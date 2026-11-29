@@ -43,7 +43,8 @@ export function Badge({ children, variant = 'default' }) {
   )
 }
 
-export function Button({ children, onClick, variant = 'primary', className = '', disabled = false, loading = false, size = 'md', block = true, type = 'button', icon: Icon }) {
+export function Button({ children, onClick, variant = 'primary', className = '', disabled = false, loading = false, size = 'md', block = true, type = 'button', icon }) {
+  const Icon = icon
   return (
     <button type={type} onClick={onClick} disabled={disabled || loading}
       className={`v-btn v-btn--${variant} v-btn--${size} ${block ? 'v-btn--block' : ''} ${className}`}>

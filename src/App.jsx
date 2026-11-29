@@ -13,6 +13,7 @@ import LandingPage from './pages/LandingPage'
 import CGUPage from './pages/CGUPage'
 import PrivacyPage from './pages/PrivacyPage'
 import CookieBanner from './components/CookieBanner'
+import { Logo } from './components/ui'
 
 function HomeRedirect() {
   const { profile, loading } = useAuth()
@@ -98,24 +99,19 @@ function Router() {
       <CookieBanner />
 
       {showInstall && (
-        <div style={{
-          position: 'fixed', bottom: 24, left: 16, right: 16, zIndex: 9999,
-          background: '#FAF6F1', border: '1px solid #E8DDD2',
-          borderRadius: 16, padding: '16px 20px',
-          boxShadow: '0 8px 32px rgba(61,44,30,0.15)',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+        <div role="dialog" aria-label="Installer Vesta" style={{
+          position:'fixed', bottom:16, left:16, right:16, zIndex:9999, maxWidth:520, margin:'0 auto',
+          background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius)',
+          padding:'16px 18px', boxShadow:'var(--shadow-md)',
+          display:'flex', alignItems:'center', justifyContent:'space-between', gap:12, flexWrap:'wrap',
         }}>
-          <div>
-            <p style={{ fontFamily: "'Cormorant Garamond', serif", fontStyle: 'italic', fontSize: 18, fontWeight: 600, color: '#3D2C1E' }}>Installer Vesta</p>
-            <p style={{ fontSize: 12, color: '#8C7B6B', marginTop: 2 }}>Ajouter à votre écran d'accueil</p>
+          <div style={{ display:'flex', alignItems:'center', gap:12 }}>
+            <Logo size={18}/>
+            <p style={{ fontSize:13, color:'var(--text-muted)' }}>Ajoutez Vesta à votre écran d’accueil.</p>
           </div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button onClick={() => setShowInstall(false)} style={{ padding: '8px 14px', borderRadius: 8, border: '1px solid #E8DDD2', background: 'transparent', color: '#8C7B6B', fontSize: 13, cursor: 'pointer' }}>
-              Plus tard
-            </button>
-            <button onClick={handleInstall} style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: '#B8935A', color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
-              Installer
-            </button>
+          <div style={{ display:'flex', gap:8 }}>
+            <button className="v-btn v-btn--outline v-btn--sm" onClick={() => setShowInstall(false)}>Plus tard</button>
+            <button className="v-btn v-btn--primary v-btn--sm" onClick={handleInstall}>Installer l’app</button>
           </div>
         </div>
       )}

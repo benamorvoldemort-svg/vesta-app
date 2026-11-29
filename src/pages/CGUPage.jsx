@@ -1,9 +1,11 @@
 import { useNavigate } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
+import { Logo } from '../components/ui'
 
 const Section = ({ title, children }) => (
   <div style={{ marginBottom: 36 }}>
-    <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 22, fontWeight: 600, color: 'var(--brown)', marginBottom: 12, borderBottom: '1px solid var(--border)', paddingBottom: 8 }}>{title}</h2>
-    <div style={{ fontSize: 14, color: 'var(--text)', lineHeight: 1.85 }}>{children}</div>
+    <h2 style={{ fontSize: 26, marginBottom: 14, paddingTop: 20, borderTop: '1px solid var(--border)' }}>{title}</h2>
+    <div style={{ fontSize: 15, color: 'var(--text)', lineHeight: 1.75, maxWidth: 680 }}>{children}</div>
   </div>
 )
 
@@ -13,22 +15,23 @@ const Li = ({ children }) => <li style={{ marginBottom: 6, paddingLeft: 4 }}>{ch
 export default function CGUPage() {
   const navigate = useNavigate()
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)', fontFamily: "'DM Sans',sans-serif" }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg)' }}>
 
-      {/* Nav */}
-      <div style={{ borderBottom: '1px solid var(--border)', padding: '16px 24px', display: 'flex', alignItems: 'center', gap: 16, background: 'var(--bg-card)' }}>
-        <button onClick={() => navigate(-1)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--brown)', fontSize: 14, fontWeight: 600, padding: 0 }}>
-          ← Retour
-        </button>
-        <span style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 20, fontStyle: 'italic', color: 'var(--brown)', fontWeight: 600 }}>Vesta Home</span>
-      </div>
+      <header style={{ borderBottom: '1px solid var(--border)', background: 'rgba(248,244,238,0.92)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 10 }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 var(--gutter)', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <a href="/home" style={{ textDecoration: 'none' }} aria-label="Vesta, accueil"><Logo size={20}/></a>
+          <button onClick={() => navigate(-1)} className="v-btn v-btn--sm" style={{ background: 'none', color: 'var(--text-muted)' }}>
+            <ArrowLeft size={15} strokeWidth={1.75}/> Retour
+          </button>
+        </div>
+      </header>
 
-      <div style={{ maxWidth: 760, margin: '0 auto', padding: '48px 24px 80px' }}>
+      <main style={{ maxWidth: 760, margin: '0 auto', padding: '56px var(--gutter) 96px' }}>
 
         <div style={{ marginBottom: 48 }}>
-          <p style={{ fontSize: 11, color: 'var(--brown)', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 10 }}>Documents légaux</p>
-          <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 40, fontWeight: 600, fontStyle: 'italic', marginBottom: 12 }}>Conditions Générales d'Utilisation</h1>
-          <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>Dernière mise à jour : 1er avril 2026 · En vigueur dès l'inscription</p>
+          <p className="eyebrow">Documents légaux</p>
+          <h1 style={{ fontSize: 'clamp(36px, 5vw, 52px)', margin: '14px 0 12px' }}>Conditions Générales d'Utilisation</h1>
+          <p style={{ fontSize: 14, color: 'var(--text-muted)' }}>Dernière mise à jour : 1er avril 2026 · En vigueur dès l'inscription</p>
         </div>
 
         <Section title="1. Présentation de Vesta Home">
@@ -67,13 +70,13 @@ export default function CGUPage() {
 
         <Section title="5. Contestations et remboursements">
           <P>Tout Client insatisfait d'une prestation peut soumettre une contestation dans un délai de <strong>24 heures</strong> suivant la fin du service.</P>
-          <P>La contestation doit être accompagnée obligatoirement de photographies documentant les manquements constatés, soumises via la Plateforme ou à l'adresse <span style={{ color: 'var(--brown)' }}>support@vestahome.ca</span>.</P>
+          <P>La contestation doit être accompagnée obligatoirement de photographies documentant les manquements constatés, soumises via la Plateforme ou à l'adresse <span style={{ color: 'var(--brown-dark)', fontWeight: 500 }}>support@vestahome.ca</span>.</P>
           <P>Toute contestation soumise sans preuve photographique ou après le délai de 24 heures ne pourra être traitée.</P>
           <P>Vesta Home examine les contestations dans un délai de 3 jours ouvrables et détermine, à sa seule discrétion, si un remboursement partiel ou total est accordé.</P>
         </Section>
 
         <Section title="6. Dommages et vol">
-          <P>Tout dommage matériel ou vol présumé survenu lors d'une prestation doit être signalé à Vesta Home dans un délai de <strong>24 heures</strong> suivant la fin du service, avec photographies à l'appui, à l'adresse <span style={{ color: 'var(--brown)' }}>support@vestahome.ca</span>.</P>
+          <P>Tout dommage matériel ou vol présumé survenu lors d'une prestation doit être signalé à Vesta Home dans un délai de <strong>24 heures</strong> suivant la fin du service, avec photographies à l'appui, à l'adresse <span style={{ color: 'var(--brown-dark)', fontWeight: 500 }}>support@vestahome.ca</span>.</P>
           <P>Vesta Home agit exclusivement à titre de <strong>médiateur</strong> entre le Client et le Prestataire concerné. Vesta Home n'assume aucune responsabilité directe pour les dommages causés par les Prestataires, ces derniers étant des travailleurs indépendants.</P>
           <P>Il est fortement conseillé aux Clients de souscrire une assurance habitation couvrant les dommages causés par des tiers prestataires de services.</P>
         </Section>
@@ -98,7 +101,7 @@ export default function CGUPage() {
         <Section title="9. Droit applicable et juridiction">
           <P>Les présentes Conditions Générales d'Utilisation sont régies et interprétées conformément aux lois de la province de <strong>Québec</strong> et aux lois fédérales du <strong>Canada</strong> applicables.</P>
           <P>Tout litige découlant des présentes conditions sera soumis à la compétence exclusive des tribunaux de la province de Québec, district judiciaire de Montréal.</P>
-          <P>Pour toute question relative aux présentes conditions, contactez-nous à : <span style={{ color: 'var(--brown)' }}>legal@vestahome.ca</span></P>
+          <P>Pour toute question relative aux présentes conditions, contactez-nous à : <span style={{ color: 'var(--brown-dark)', fontWeight: 500 }}>legal@vestahome.ca</span></P>
         </Section>
 
         <div style={{ background: 'var(--bg-section)', border: '1px solid var(--border)', borderRadius: 12, padding: '20px 24px', marginTop: 48 }}>
@@ -107,7 +110,7 @@ export default function CGUPage() {
           </p>
         </div>
 
-      </div>
+      </main>
     </div>
   )
 }

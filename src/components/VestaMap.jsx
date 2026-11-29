@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { formatDate, formatTime } from '../utils/format'
+
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]))
 
 const GRIFFINTOWN_CENTER = { lat: 45.4909, lng: -73.5698 }
@@ -99,8 +101,8 @@ export default function VestaMap({ jobs, onJobSelect, selectedJob, workerLocatio
         icon: {
           url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
             <svg xmlns="http://www.w3.org/2000/svg" width="36" height="44" viewBox="0 0 36 44">
-              <path d="M18 0 C8 0 0 8 0 18 C0 31 18 44 18 44 C18 44 36 31 36 18 C36 8 28 0 18 0Z" fill="#B8935A"/>
-              <text x="18" y="22" text-anchor="middle" fill="white" font-size="12" font-weight="bold" font-family="DM Sans">$</text>
+              <path d="M18 0 C8 0 0 8 0 18 C0 31 18 44 18 44 C18 44 36 31 36 18 C36 8 28 0 18 0Z" fill="#241B14"/>
+              <circle cx="18" cy="17" r="6" fill="none" stroke="#C9A46A" stroke-width="1.5"/>
             </svg>
           `)}`,
           scaledSize: new window.google.maps.Size(36, 44),
@@ -112,13 +114,14 @@ export default function VestaMap({ jobs, onJobSelect, selectedJob, workerLocatio
         onJobSelect(job)
 
         const content = `
-          <div style="font-family:'DM Sans',sans-serif;padding:4px;min-width:200px;">
-            <p style="font-size:11px;font-weight:700;color:#B8935A;margin:0 0 2px 0">${job.serviceType === 'restaurant' ? '🍽️ Restaurant' : '🏠 Résidentiel'}</p>
-            <p style="font-weight:700;font-size:14px;color:#3D2C1E;margin:0 0 4px 0">${job.businessName ? esc(job.businessName) + ' — ' : ''}${esc(job.address)}</p>
-            <p style="font-size:12px;color:#8C7B6B;margin:0 0 8px 0">${esc(job.size)} · ${esc(job.date)} à ${esc(job.time)}</p>
-            <p style="font-size:22px;font-weight:600;color:#B8935A;margin:0 0 10px 0">${esc(job.price)}$</p>
-            <button id="accept-btn-${job.id}" style="width:100%;padding:10px;background:#B8935A;color:white;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;">
-              ✅ Accepter la mission
+          <div style="font-family:'DM Sans',system-ui,sans-serif;padding:4px 2px;min-width:220px;color:#241B14">
+            <p style="font-size:12px;font-weight:500;color:#8A6A36;margin:0 0 4px">${job.serviceType === 'restaurant' ? 'Restaurant' : 'Résidentiel'} · ${esc(job.size)}</p>
+            <p style="font-family:'Cormorant Garamond',serif;font-weight:500;font-size:20px;line-height:1.15;margin:0 0 4px">${esc(job.businessName || job.address)}</p>
+            ${job.businessName ? `<p style="font-size:13px;color:#6F6152;margin:0 0 2px">${esc(job.address)}</p>` : ''}
+            <p style="font-size:13px;color:#6F6152;margin:0 0 10px">${esc(formatDate(job.date))} · ${esc(formatTime(job.time))}</p>
+            <p style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500;margin:0 0 12px">${esc(job.price)} $</p>
+            <button id="accept-btn-${job.id}" style="width:100%;min-height:44px;background:#241B14;color:#F8F4EE;border:none;border-radius:8px;font-weight:500;font-size:14px;cursor:pointer;font-family:inherit">
+              Accepter la mission
             </button>
           </div>
         `

@@ -1,0 +1,52 @@
+/* Espace prestataire */
+.wp { height: 100vh; height: 100dvh; background: var(--bg); display: flex; flex-direction: column; }
+.wp-center { min-height: 100vh; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 24px var(--gutter); }
+.wp-ring { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--brown-line); color: var(--brown); display: inline-flex; align-items: center; justify-content: center; }
+
+.wp-bar { border-bottom: 1px solid var(--border); background: var(--bg); }
+.wp-bar__row { max-width: 1200px; margin: 0 auto; padding: 10px var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.wp-rating { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
+.wp-rating b { color: var(--text); font-weight: 600; }
+
+.wp-scroll { flex: 1; overflow-y: auto; }
+.wp-inner { max-width: 720px; margin: 0 auto; padding: 24px var(--gutter) 48px; }
+.wp-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+.wp-empty { text-align: center; padding: 52px 24px !important; display: flex; flex-direction: column; align-items: center; }
+.wp-empty h2 { font-size: 26px; margin: 18px 0 8px; }
+.wp-empty p { color: var(--text-muted); }
+.wp-empty-note { text-align: center; color: var(--text-muted); font-size: 14px; margin-top: 28px; }
+
+.wp-offer { width: 100%; display: flex; gap: 14px; align-items: flex-start; text-align: left; padding: 18px 20px; background: none; border: 0; cursor: pointer; color: inherit; border-radius: var(--radius); transition: background var(--dur) var(--ease); }
+.wp-offer:hover { background: var(--bg-input); }
+.wp-offer > span { display: block; }
+.wp-offer__title { display: block; font-family: var(--font-display); font-size: 22px; margin-top: 2px; line-height: 1.15; overflow-wrap: anywhere; }
+.wp-offer__price { text-align: right; flex-shrink: 0; }
+.wp-offer__price small { display: block; font-size: 12px; color: var(--green); margin-top: 2px; white-space: nowrap; }
+.wp-offer__extras { width: 100%; font-size: 13px; color: var(--text-muted); }
+
+.wp-job__head { display: flex; gap: 14px; align-items: flex-start; padding: 20px 22px; }
+.wp-job__icon { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--brown-line); color: var(--brown); display: inline-flex; align-items: center; justify-content: center; }
+.wp-job__kind { display: block; font-size: 12px; color: var(--brown-dark); font-weight: 500; }
+.wp-job__title { font-size: 28px; margin-top: 2px; overflow-wrap: anywhere; }
+.wp-job__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 13px; color: var(--text-muted); }
+.wp-job__meta span { display: inline-flex; align-items: center; gap: 5px; }
+.wp-job__extras { padding: 12px 22px; border-top: 1px solid var(--border); background: var(--bg-input); font-size: 13px; color: var(--text-muted); }
+.wp-job__body { padding: 18px 22px; border-top: 1px solid var(--border); }
+.wp-job__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border); }
+
+.wp-h { font-family: var(--font-body); font-size: 14px; font-weight: 600; margin: 28px 0 12px; letter-spacing: 0; }
+.wp-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.wp-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border: 1px solid var(--brown-line); border-radius: 999px; background: var(--bg-card); }
+.wp-badge svg { color: var(--brown); }
+.wp-badge p { font-size: 13px; font-weight: 600; line-height: 1.2; }
+.wp-badge small { font-size: 11px; color: var(--text-muted); }
+
+@media (max-width: 560px) {
+  .wp-bar__row .v-tabs { width: 100%; }
+  .wp-bar__row .v-tabs button { flex: 1; justify-content: center; padding: 8px 6px; font-size: 13px; }
+  .wp-offer { padding: 16px; }
+  .wp-job__head { padding: 16px; flex-wrap: wrap; }
+  .wp-job__body, .wp-job__extras, .wp-job__actions { padding-left: 16px; padding-right: 16px; }
+  .wp-offer__price small { display: none; }
+}

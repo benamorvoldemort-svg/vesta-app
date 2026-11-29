@@ -6,6 +6,7 @@ import { logoutUser } from '../firebase/authService'
 import { Card, Button, Input, Select, SectionLabel, StatusTracker, Badge, Toast, Header, PriceTag, Divider } from '../components/ui'
 import { ArrowLeft, ArrowRight, Check, CreditCard, MessageCircle, Plus, Repeat, Star, CalendarDays, MapPin, Clock } from 'lucide-react'
 import './client.css'
+import { formatDate, formatTime } from '../utils/format'
 import ChatDrawer from '../components/ChatDrawer'
 import ReviewModal from '../components/ReviewModal'
 import Lightbox from '../components/Lightbox'
@@ -29,18 +30,6 @@ const STATUS = {
   refused:    { label:'En attente', variant:'blue' },
 }
 const FORM_STEPS = ['Détails', 'Confirmation', 'Réservé']
-
-function formatDate(iso) {
-  if (!iso) return '—'
-  const d = new Date(`${iso}T12:00:00`)
-  if (isNaN(d)) return iso
-  return d.toLocaleDateString('fr-CA', { weekday:'short', day:'numeric', month:'long' })
-}
-function formatTime(t) {
-  if (!t) return ''
-  const [h, m] = t.split(':')
-  return `${parseInt(h, 10)} h${m && m !== '00' ? ` ${m}` : ''}`
-}
 
 export default function ClientPage() {
   const { profile } = useAuth()
@@ -151,7 +140,7 @@ export default function ClientPage() {
             <p className="eyebrow">Espace client</p>
             <h1 className="cp-title">{view === 'new' ? <>Nouvelle <em>réservation</em></> : <>Bonjour, <em>{firstName}</em></>}</h1>
           </div>
-          <div className="cp-tabs" role="tablist" aria-label="Sections">
+          <div className="v-tabs" role="tablist" aria-label="Sections">
             <button role="tab" aria-selected={view === 'bookings'} onClick={() => { setView('bookings'); setStep(1) }}>Mes réservations{bookings.length > 0 && <span>{bookings.length}</span>}</button>
             <button role="tab" aria-selected={view === 'new'} onClick={startNew}><Plus size={15} strokeWidth={1.75}/>Réserver</button>
           </div>
