@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { listenAllBookings, adminUpdateStatus } from '../firebase/bookingService'
+import { listenAllBookings, adminUpdateStatus, resetRefusedBooking } from '../firebase/bookingService'
 import { listenPrestataires, listenClients, updatePrestataire } from '../firebase/workerService'
 import { listenAllReviews } from '../firebase/reviewService'
 import { logoutUser } from '../firebase/authService'
@@ -13,9 +13,12 @@ const STATUS_BADGE = {
 }
 const STATUS_LABEL = {
   Requested: 'En attente', Assigned: 'Assignée', InProgress: 'En cours',
-  Completed: 'Terminée', cancelled: 'Annulée', refused: 'Refusée',
+  Completed: 'Terminée', cancelled: 'Annulée', refused: 'Refusée (ancien)',
 }
+// 'refused' is legacy (refusals are now per prestataire via refusedBy) and is
+// no longer offered as a target status, but is kept for filtering/labels.
 const ALL_STATUSES = ['Requested', 'Assigned', 'InProgress', 'Completed', 'cancelled', 'refused']
+const SETTABLE_STATUSES = ALL_STATUSES.filter(s => s !== 'refused')
 
 function KPI({ icon, label, value, isPrice }) {
   return (
@@ -151,7 +154,12 @@ export default function AdminDashboard() {
                       <td style={{ padding: '10px 12px', fontWeight: 600, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.address}</td>
                       <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>{b.size || b.type || '—'}</td>
                       <td style={{ padding: '10px 12px' }}><PriceTag amount={b.price} size="sm" /></td>
-                      <td style={{ padding: '10px 12px' }}><Badge variant={STATUS_BADGE[b.status] ?? 'default'}>{STATUS_LABEL[b.status] ?? b.status}</Badge></td>
+                      <td style={{ padding: '10px 12px' }}>
+                        <Badge variant={STATUS_BADGE[b.status] ?? 'default'}>{STATUS_LABEL[b.status] ?? b.status}</Badge>
+                        {b.status === 'Requested' && b.refusedBy?.length > 0 && (
+                          <p style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>Refusée par {b.refusedBy.length}</p>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -197,7 +205,12 @@ export default function AdminDashboard() {
                       <td style={{ padding: '10px 12px', fontFamily: 'monospace', fontSize: 11, color: 'var(--text-muted)' }}>{(b.workerId || b.prestataireId)?.slice(-6) || '—'}</td>
                       <td style={{ padding: '10px 12px', color: 'var(--text-muted)' }}>{b.size || b.type || '—'}</td>
                       <td style={{ padding: '10px 12px' }}><PriceTag amount={b.price} size="sm" /></td>
-                      <td style={{ padding: '10px 12px' }}><Badge variant={STATUS_BADGE[b.status] ?? 'default'}>{STATUS_LABEL[b.status] ?? b.status}</Badge></td>
+                      <td style={{ padding: '10px 12px' }}>
+                        <Badge variant={STATUS_BADGE[b.status] ?? 'default'}>{STATUS_LABEL[b.status] ?? b.status}</Badge>
+                        {b.status === 'Requested' && b.refusedBy?.length > 0 && (
+                          <p style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>Refusée par {b.refusedBy.length}</p>
+                        )}
+                      </td>
                       <td style={{ padding: '10px 12px' }}>
                         {b.status !== 'Completed' && b.status !== 'cancelled' && b.status !== 'refused' && (
                           <select
@@ -205,10 +218,17 @@ export default function AdminDashboard() {
                             onChange={e => { if (e.target.value) { adminUpdateStatus(b.id, e.target.value); notify(`Statut → ${e.target.value}`); e.target.value = '' } }}
                             style={{ fontSize: 11, padding: '4px 6px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-input)', color: 'var(--text-muted)', cursor: 'pointer' }}>
                             <option value="" disabled>Changer</option>
-                            {ALL_STATUSES.filter(s => s !== b.status).map(s => (
+                            {SETTABLE_STATUSES.filter(s => s !== b.status).map(s => (
                               <option key={s} value={s}>{STATUS_LABEL[s]}</option>
                             ))}
                           </select>
+                        )}
+                        {b.status === 'refused' && (
+                          <button
+                            onClick={() => { resetRefusedBooking(b.id); notify('Remise en attente') }}
+                            style={{ fontSize: 11, padding: '4px 8px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-input)', color: 'var(--text-muted)', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                            ↺ Remettre en attente
+                          </button>
                         )}
                       </td>
                     </tr>

@@ -2,7 +2,7 @@ import { db } from './config'
 import {
   collection, addDoc, doc, updateDoc,
   onSnapshot, query, where, orderBy,
-  serverTimestamp, getDocs, limit
+  serverTimestamp, getDocs, limit, arrayUnion
 } from 'firebase/firestore'
 
 export function listenAvailableBookings(cb) {
@@ -81,8 +81,16 @@ export async function cancelBooking(bookingId) {
   await updateDoc(doc(db, 'bookings', bookingId), { status: 'cancelled', recurrenceActive: false })
 }
 
-export async function refuseBooking(bookingId) {
-  await updateDoc(doc(db, 'bookings', bookingId), { status: 'refused' })
+// A refusal only hides the mission for this prestataire: the booking stays
+// 'Requested' so other prestataires can still accept it.
+export async function refuseBooking(bookingId, workerId) {
+  await updateDoc(doc(db, 'bookings', bookingId), { refusedBy: arrayUnion(workerId) })
+}
+
+// Legacy: bookings refused before per-worker refusals set status 'refused'
+// globally. Put them back in the pool.
+export async function resetRefusedBooking(bookingId) {
+  await updateDoc(doc(db, 'bookings', bookingId), { status: 'Requested', workerId: null })
 }
 
 export async function stopRecurrence(bookingId) {

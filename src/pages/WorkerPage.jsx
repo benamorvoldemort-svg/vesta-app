@@ -136,7 +136,9 @@ const STEPS = [
 export default function WorkerPage() {
   const { profile } = useAuth()
   const navigate = useNavigate()
-  const [jobs, setJobs] = useState([])
+  const [allJobs, setAllJobs] = useState([])
+  // Hide missions this prestataire already refused; others still see them
+  const jobs = allJobs.filter(j => !(j.refusedBy || []).includes(profile?.uid))
   const [activeJob, setActiveJob] = useState(null)
   const [selectedJob, setSelectedJob] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -158,8 +160,8 @@ export default function WorkerPage() {
   useEffect(() => {
     if (!profile) return
     const u1 = profile.disponible !== false
-      ? listenAvailableBookings(setJobs)
-      : (() => { setJobs([]); return () => {} })()
+      ? listenAvailableBookings(setAllJobs)
+      : (() => { setAllJobs([]); return () => {} })()
     const u2 = listenWorkerActiveBooking(profile.uid, setActiveJob)
     const u3 = listenPrestataireReviews(profile.uid, setReviews)
     const u4 = listenWorkerCompletedBookings(profile.uid, setCompletedBookings)
@@ -182,18 +184,28 @@ export default function WorkerPage() {
 
   async function handleAccept(jobId) {
     setLoading(true)
-    await acceptBooking(jobId, profile.uid)
-    setSelectedJob(null)
-    setMobileView('list')
-    notify('Mission acceptée! 🎉')
-    setLoading(false)
+    try {
+      await acceptBooking(jobId, profile.uid)
+      setSelectedJob(null)
+      setMobileView('list')
+      notify('Mission acceptée! 🎉')
+    } catch {
+      notify('Cette mission n\'est plus disponible')
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function handleRefuse(jobId) {
     setLoading(true)
-    await refuseBooking(jobId)
-    setSelectedJob(null)
-    setLoading(false)
+    try {
+      await refuseBooking(jobId, profile.uid)
+      setSelectedJob(null)
+    } catch {
+      notify('Impossible de refuser cette mission')
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function handleStart() {

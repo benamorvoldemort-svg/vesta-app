@@ -64,8 +64,29 @@ service cloud.firestore {
         && resource.data.clientId == request.auth.uid
         && request.resource.data.clientId == resource.data.clientId;
 
-      // Active prestataire can accept, start, complete, upload photos
-      allow update: if isActivePrestataire();
+      // Active prestataire: accept an unassigned Requested booking for themselves.
+      // Fails if another prestataire already took it (no double-assignment).
+      allow update: if resource.data.status == 'Requested'
+        && resource.data.get('workerId', null) == null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['workerId', 'status'])
+        && request.resource.data.workerId == request.auth.uid
+        && request.resource.data.status == 'Assigned'
+        && isActivePrestataire();
+
+      // Active prestataire: refuse a Requested booking. Only adds their own uid
+      // to refusedBy; no other field may change.
+      allow update: if resource.data.status == 'Requested'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['refusedBy'])
+        && request.resource.data.refusedBy is list
+        && request.resource.data.refusedBy.toSet()
+             == resource.data.get('refusedBy', []).toSet().union([request.auth.uid].toSet())
+        && isActivePrestataire();
+
+      // Assigned prestataire: start, complete, upload photos on their own booking.
+      allow update: if resource.data.get('workerId', null) == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'photosBefore', 'photosAfter'])
+        && request.resource.data.status in ['Assigned', 'InProgress', 'Completed']
+        && isActivePrestataire();
 
       // Admin can update or delete anything
       allow update: if isAdmin();
